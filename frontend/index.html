@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catalog Genius</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--ink:#14202B;--mut:#5B6B77;--bg:#F1F4F5;--card:#fff;--line:#D5DDE1;--teal:#0E6F68;--amber:#B7791F;--red:#B3261E;font-family:"Instrument Sans",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--ink:#E8EEF1;--mut:#9AABB6;--bg:#0F171D;--card:#17222A;--line:#2B3A45;--teal:#3CC4B8;--amber:#E5A93D;--red:#FF7A70}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
+header{padding:28px clamp(16px,4vw,48px) 8px}h1{font-size:clamp(26px,4vw,40px);margin:0;letter-spacing:-.02em}header p{margin:4px 0 0;color:var(--mut);max-width:60ch}
+nav{display:flex;gap:4px;padding:16px clamp(16px,4vw,48px) 0}nav button{border:0;background:none;color:var(--mut);font:inherit;font-weight:500;padding:10px 16px;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--teal)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+main{padding:20px clamp(16px,4vw,48px) 60px;display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:24px}@media(max-width:860px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}.panel+.panel{margin-top:16px}h2{font-size:17px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}input,textarea,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:90px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{margin-top:16px;width:100%;padding:12px;border:0;border-radius:8px;background:var(--teal);color:#fff;font:inherit;font-weight:700;cursor:pointer}.btn.alt{background:none;color:var(--ink);border:1px solid var(--line);margin-top:0;width:auto;padding:9px 14px}.btn:disabled{opacity:.5}
+.drop{border:2px dashed var(--line);border-radius:8px;padding:20px;text-align:center;color:var(--mut);cursor:pointer}.drop img{max-width:100%;max-height:180px;border-radius:6px}
+.imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.imgs figure{margin:0}.imgs img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px}figcaption{font-size:12px;color:var(--mut);margin-top:3px}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;color:#fff}.ok{background:var(--teal)}.warn{background:var(--amber)}.bad{background:var(--red)}
+.meter{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--teal) 0 32%,var(--amber) 32% 68%,var(--red) 68%);position:relative;margin:14px 0 4px}.meter i{position:absolute;top:-5px;width:4px;height:22px;background:var(--ink);border-radius:2px}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}ul{padding-left:20px;margin:6px 0}.mut{color:var(--mut);font-size:13px}.hide{display:none}.miss{color:var(--amber);font-weight:500}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.vgrid{grid-template-columns:1fr}}.vgrid img{width:100%;border-radius:6px}
+.empty{color:var(--mut);padding:40px 10px;text-align:center}@media(prefers-reduced-motion:no-preference){.panel{animation:in .25s}}@keyframes in{from{opacity:0}}
+</style></head><body>
+<header><h1>Catalog Genius</h1><p>Turn one phone photo into a marketplace-ready listing, and see how far any product image can be trusted.</p></header>
+<nav role="tablist"><button role="tab" id="t1" aria-selected="true">Create a listing</button><button role="tab" id="t2" aria-selected="false">Check an image</button></nav>
+
+<main id="create">
+ <section>
+  <div class="panel"><h2>Product photo</h2>
+   <label class="drop" for="file" id="drop">Drop a photo here or tap to choose</label><input id="file" type="file" accept="image/*" hidden>
+   <button class="btn alt" id="demo" style="margin-top:10px;width:100%">Try a sample photo</button></div>
+  <div class="panel"><h2>What you know about it</h2>
+   <label for="name">Product name</label><input id="name" placeholder="Insulated water bottle">
+   <div class="row"><div><label for="brand">Brand</label><input id="brand"></div><div><label for="price">Price (₹)</label><input id="price" inputmode="decimal"></div></div>
+   <div class="row"><div><label for="material">Material</label><input id="material"></div><div><label for="size">Size</label><input id="size"></div></div>
+   <label for="colour">Colour (leave blank to detect from photo)</label><input id="colour">
+   <label for="features">Features (one per line)</label><textarea id="features"></textarea>
+   <label for="lang">Listing language</label><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option></select>
+   <button class="btn" id="go" disabled>Create listing</button><p class="mut" id="status" role="status"></p></div>
+ </section>
+ <section id="out"><div class="panel empty">Add a photo to create your packshot, lifestyle scene and listing. Fields you leave blank stay blank; nothing is invented.</div></section>
+</main>
+
+<main id="check" class="hide">
+ <section><div class="panel"><h2>Image to check</h2>
+  <label class="drop" for="vfile" id="vdrop">Drop an image here or tap to choose</label><input id="vfile" type="file" accept="image/*" hidden>
+  <button class="btn" id="vgo" disabled>Analyse image</button><p class="mut" id="vstatus" role="status"></p></div></section>
+ <section id="vout"><div class="panel empty">Results show a verdict, the reasons behind it and a heatmap of regions that drove the score.</div></section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);let imgFile=null,vFile=null,job=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function tab(n){$('create').classList.toggle('hide',n!=1);$('check').classList.toggle('hide',n!=2);$('t1').ariaSelected=n==1;$('t2').ariaSelected=n==2;$('t1').setAttribute('aria-selected',n==1);$('t2').setAttribute('aria-selected',n==2)}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+function pick(inp,drop,set,btn){const take=f=>{if(!f||!f.type.startsWith('image/'))return;set(f);drop.innerHTML=`<img alt="Selected photo" src="${URL.createObjectURL(f)}">`;btn.disabled=false};
+ inp.onchange=()=>take(inp.files[0]);
+ ['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.style.borderColor='var(--teal)'}));
+ ['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.style.borderColor=''}));
+ drop.addEventListener('drop',ev=>take(ev.dataTransfer.files[0]))}
+pick($('file'),$('drop'),f=>imgFile=f,$('go'));pick($('vfile'),$('vdrop'),f=>vFile=f,$('vgo'));
+$('demo').onclick=async()=>{const c=document.createElement('canvas');c.width=c.height=700;const x=c.getContext('2d');x.fillStyle='#cfd3d1';x.fillRect(0,0,700,700);x.fillStyle='#6a4bb0';x.beginPath();x.roundRect(250,120,200,470,50);x.fill();x.fillStyle='#222';x.fillRect(285,70,130,60);
+ const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));imgFile=new File([b],'sample.jpg',{type:'image/jpeg'});$('drop').innerHTML=`<img alt="Sample photo" src="${URL.createObjectURL(b)}">`;$('go').disabled=false;$('name').value='Insulated water bottle'}
+async function post(url,fd){const r=await fetch(url,{method:'POST',body:fd});if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.detail||'Request failed')}return r}
+$('go').onclick=async()=>{$('go').disabled=true;$('status').textContent='Creating images and listing…';const t0=performance.now();
+ const fd=new FormData();fd.append('image',imgFile);fd.append('lang',$('lang').value);
+ fd.append('fields',JSON.stringify(Object.fromEntries(['name','brand','price','material','size','colour','features'].map(k=>[k,$(k).value]))));
+ try{const d=await(await post('/api/create',fd)).json();job=d;$('status').textContent=`Done in ${((performance.now()-t0)/1000).toFixed(1)} s`;render(d)}catch(e){$('status').textContent=e.message}$('go').disabled=false};
+function render(d){const f=d.fidelity,l=d.listing;
+ $('out').innerHTML=`<div class="panel"><h2>Images</h2><div class="imgs">${['original','packshot','lifestyle'].map(k=>`<figure><img alt="${k}" src="${d.images[k]}"><figcaption>${{original:'Your photo',packshot:'Packshot (product unchanged)',lifestyle:'Lifestyle scene (AI background)'}[k]}</figcaption></figure>`).join('')}</div>
+ <p><span class="badge ${f.passed?'ok':'bad'}">${f.passed?'Fidelity passed':'Fidelity failed'}</span> <span class="mut">${esc(f.reason)} · colour shift ΔE ${f.delta_e} · cut-out: ${d.cutout_method}</span></p></div>
+ <div class="panel"><h2>Listing <span class="mut">(edit before export)</span></h2>
+ <label for="lt">Title</label><input id="lt" value="${esc(l.title)}">
+ <label for="lb">Highlights (one per line)</label><textarea id="lb">${esc(l.bullets.join('\n'))}</textarea>
+ <label for="ld">Description</label><textarea id="ld" style="min-height:120px">${esc(l.description)}</textarea>
+ <p class="mut">Tags: ${esc(l.tags.join(', '))} · Colour from ${l.colour_source||'—'}</p>
+ ${l.missing_fields.length?`<p class="miss">Still blank, add before publishing: ${l.missing_fields.join(', ')}</p>`:''}
+ ${l.policy_warnings.map(w=>`<p class="miss">${esc(w)}</p>`).join('')}
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" data-p="shopify">Download Shopify CSV</button><button class="btn alt" data-p="woocommerce">Download WooCommerce CSV</button></div>
+ <p class="mut">Every export carries an AI-imagery disclosure.</p></div>`;
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{const lst={...d.listing,title:$('lt').value,bullets:$('lb').value.split('\n').filter(Boolean),description:$('ld').value};
+  const r=await fetch('/api/export/'+b.dataset.p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({job_id:d.job_id,listing:lst})});
+  const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=b.dataset.p+'_'+d.job_id+'.csv';a.click()})}
+$('vgo').onclick=async()=>{$('vgo').disabled=true;$('vstatus').textContent='Analysing…';const fd=new FormData();fd.append('image',vFile);
+ try{const v=await(await post('/api/verify',fd)).json();$('vstatus').textContent='';
+  const lab={likely_ai:['Likely AI-generated','bad'],likely_real:['Likely real photo','ok'],inconclusive:['Inconclusive','warn']}[v.verdict];
+  $('vout').innerHTML=`<div class="panel"><h2><span class="badge ${lab[1]}">${lab[0]}</span> ${v.confidence_pct?v.confidence_pct+'% confidence':'not enough evidence for a verdict'}</h2>
+  <div class="meter"><i style="left:calc(${v.p_ai*100}% - 2px)"></i></div><div class="scale"><span>Real</span><span>Inconclusive</span><span>AI</span></div>
+  <div class="vgrid"><div><h2 style="margin-top:14px">Why</h2><ul>${v.reasons.map(r=>`<li>${esc(r)}</li>`).join('')||'<li>No strong signals.</li>'}</ul>
+  <p class="mut">Camera: ${esc(v.provenance.camera||'none')} · C2PA: ${v.provenance.c2pa_manifest?'found':'none'}</p><p class="mut">${esc(v.disclaimer)}</p></div>
+  <div><h2 style="margin-top:14px">Suspicion heatmap</h2><img alt="Heatmap overlay" src="data:image/png;base64,${v.heatmap_png_b64}"><p class="mut">Warm areas have noise patterns that differ most from the rest of the image.</p></div></div></div>`}catch(e){$('vstatus').textContent=e.message}$('vgo').disabled=false};
+</script></body></html>
