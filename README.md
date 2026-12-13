@@ -9,7 +9,7 @@ pip install -r requirements.txt
 uvicorn backend.app.main:app --reload      # open http://localhost:8000
 pytest -q                                   # smoke test of both lanes + export
 ```
-Optional upgrades are auto-detected: `pip install rembg` (better cut-out), `pip install c2pa-python` (manifest validation).
+
 
 ## Structure
 ```
@@ -31,5 +31,5 @@ tests/  docs/ROADMAP.md  outputs/ (generated jobs)
 | Technical execution | Typed API, parallel-ready stages, per-stage fallbacks (rembg -> GrabCut), tests, timing shown in UI |
 | Business model | Free trial, pay-per-listing, subscription (batch), API plan; see docs/ROADMAP.md |
 | Scalability | Stateless stages, job-id outputs (swap to S3), GPU workers behind a queue, cached results |
-| Roadmap | docs/ROADMAP.md (24-hour sprint plan + post-hackathon) |
+
 
