@@ -33,13 +33,3 @@ tests/  docs/ROADMAP.md  outputs/ (generated jobs)
 | Scalability | Stateless stages, job-id outputs (swap to S3), GPU workers behind a queue, cached results |
 | Roadmap | docs/ROADMAP.md (24-hour sprint plan + post-hackathon) |
 
-## Honest MVP limits (say these before the judges ask)
-- Lifestyle scene is procedural (gradient wall + table + shadow). The SDXL/FLUX inpainting hook is the planned swap; product pixels are already protected by design.
-- The detector is a **baseline heuristic** (noise, spectrum, noise consistency, metadata). It is not the fine-tuned CLIP/ViT model, and the 85% accuracy target is NOT yet measured. Do not claim it.
-- Translation covers field labels and the disclosure only; the seller's own text is not auto-translated yet (LLM hook).
-- No GPU needed for the demo, which is why it is fast and reliable.
-
-## 3-minute demo script
-1. Create tab: sample photo, fill name only, create. Point at fidelity badge and the blank-fields warning (no invented specs).
-2. Fill brand/material, switch to Hindi, regenerate, download Shopify CSV (show disclosure row).
-3. Check tab: upload the generated lifestyle image, then a real phone photo. Show heatmap, reasons, and one Inconclusive case.
