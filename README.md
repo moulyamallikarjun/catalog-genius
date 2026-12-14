@@ -1,4 +1,4 @@
-# Catalog Genius (CODERED'26, team up_late, MyStartupWave PS 01)
+# Catalog Genius (CODERED'26, team up_late)
 
 One phone photo or short text in; a marketplace-ready listing out, plus a trust report showing how far each image can be trusted.
 
