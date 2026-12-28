@@ -1,0 +1,13 @@
+real WhatsApp Image 2026-12-28 at 3.30.42 PM.jpeg clip inconclusive 0.458
+real WhatsApp Image 2026-12-28 at 3.30.43 PM (1).jpeg clip inconclusive 0.652
+real WhatsApp Image 2026-12-28 at 3.30.43 PM.jpeg clip inconclusive 0.465
+real WhatsApp Image 2026-12-28 at 3.30.44 PM (1).jpeg clip likely_ai 0.943
+real WhatsApp Image 2026-12-28 at 3.30.44 PM.jpeg clip likely_real 0.078
+real WhatsApp Image 2026-12-28 at 3.30.45 PM (1).jpeg clip likely_real 0.163
+real WhatsApp Image 2026-12-28 at 3.30.45 PM (2).jpeg clip likely_ai 0.932
+real WhatsApp Image 2026-12-28 at 3.30.45 PM.jpeg clip inconclusive 0.431
+real WhatsApp Image 2026-12-28 at 3.30.46 PM (1).jpeg clip likely_real 0.123
+real WhatsApp Image 2026-12-28 at 3.30.46 PM.jpeg clip likely_real 0.031
+real WhatsApp Image 2026-12-28 at 3.34.29 PM.jpeg clip likely_ai 0.856
+REAL PHOTOS: 11 {'inconclusive': 4, 'likely_ai': 3, 'likely_real': 4}
+APP LIFESTYLE: 0 {}
