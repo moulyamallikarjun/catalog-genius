@@ -1,62 +1,94 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Catalog Genius</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Bagel+Fat+One&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#E8EEF1;--mut:#9AABB6;--bg:#0F171D;--card:#17222A;--line:#2B3A45;--teal:#3CC4B8;--amber:#E5A93D;--red:#FF7A70;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
-header{padding:28px clamp(16px,4vw,48px) 8px}h1{font-size:clamp(26px,4vw,40px);margin:0;letter-spacing:-.02em}header p{margin:4px 0 0;color:var(--mut);max-width:60ch}
-nav{display:flex;gap:4px;padding:16px clamp(16px,4vw,48px) 0}nav button{border:0;background:none;color:var(--mut);font:inherit;font-weight:500;padding:10px 16px;border-bottom:3px solid transparent;cursor:pointer}
-nav button[aria-selected=true]{color:var(--ink);border-color:var(--teal)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-main{padding:20px clamp(16px,4vw,48px) 60px;display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:24px}@media(max-width:860px){main{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}.panel+.panel{margin-top:16px}h2{font-size:17px;margin:0 0 10px}
-label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}input,textarea,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+:root{color-scheme:light;--blue:#35208a;--pink:#e6deff;--butter:#f7d9ec;--cream:#f7f4ff;--ink:#2a2148;--mut:#2a2148;--card:#fff;--line:#e4ddf7;--teal:#cfc0fb;--amber:#6a4fd0;--red:#a3248f;--hand:"Plus Jakarta Sans",system-ui,sans-serif;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);line-height:1.55;overflow-x:hidden}
+.stripes{height:14px;background:repeating-linear-gradient(90deg,var(--blue) 0 32px,var(--pink) 32px 64px)}
+h1,h2,.logo,nav button,.shelf strong,.steps strong{font-family:var(--hand);font-weight:600;letter-spacing:-.035em}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px clamp(16px,5vw,64px)}
+.logo{font-size:30px;color:var(--blue)}nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{border:2px dashed transparent;background:none;color:var(--blue);font-size:19px;padding:4px 14px;border-radius:99px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--pink);border-color:var(--blue)}
+:focus-visible{outline:3px solid #35208a;outline-offset:2px}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;max-width:1100px;margin:auto;padding:36px 24px 44px;text-align:center}
+h1{font-size:clamp(40px,6vw,66px);line-height:1.05;margin:0;color:var(--blue)}.intro p{max-width:44ch;margin:16px auto;color:var(--mut)}
+.intro svg{width:100%;border-radius:8px}
+.go{display:inline-block;background:var(--pink);color:var(--blue);border:2px dashed var(--blue);border-radius:99px;padding:10px 24px;font-weight:700;text-decoration:none}
+.ribbon{display:block;width:100%;min-width:900px}.ribbon text{font:700 25px Arimo,Arial,sans-serif;fill:var(--blue)}
+.shelf{background:var(--blue);color:var(--butter);text-align:center;padding:16px 20px 48px}.shelf h2{font-size:clamp(34px,5vw,52px);margin:0 0 24px}
+.items{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:1100px;margin:auto}.items svg{width:100%;max-width:170px}
+.shelf strong{display:block;font-size:28px}.shelf small{font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;max-width:1180px;margin:auto;padding:36px 20px 56px}
+.hide,body[data-tab="2"] .home,body[data-tab="3"] .home{display:none}
+.panel{background:var(--card);border:2px solid var(--blue);border-radius:18px;padding:18px}.panel+.panel{margin-top:16px}h2{font-size:25px;margin:0 0 8px;color:var(--blue)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}input,textarea,select{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
 textarea{min-height:90px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{margin-top:16px;width:100%;padding:12px;border:0;border-radius:8px;background:var(--teal);color:#fff;font:inherit;font-weight:700;cursor:pointer}.btn.alt{background:none;color:var(--ink);border:1px solid var(--line);margin-top:0;width:auto;padding:9px 14px}.btn:disabled{opacity:.5}
-.drop{border:2px dashed var(--line);border-radius:8px;padding:20px;text-align:center;color:var(--mut);cursor:pointer}.drop img{max-width:100%;max-height:180px;border-radius:6px}
-.imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.imgs figure{margin:0}.imgs img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px}figcaption{font-size:12px;color:var(--mut);margin-top:3px}
-.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;color:#fff}.ok{background:var(--teal)}.warn{background:var(--amber)}.bad{background:var(--red)}
-.meter{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--teal) 0 32%,var(--amber) 32% 68%,var(--red) 68%);position:relative;margin:14px 0 4px}.meter i{position:absolute;top:-5px;width:4px;height:22px;background:var(--ink);border-radius:2px}
-.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}ul{padding-left:20px;margin:6px 0}.mut{color:var(--mut);font-size:13px}.hide{display:none}.miss{color:var(--amber);font-weight:500}
-.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.vgrid{grid-template-columns:1fr}}.vgrid img{width:100%;border-radius:6px}
-.empty{color:var(--mut);padding:40px 10px;text-align:center}@media(prefers-reduced-motion:no-preference){.panel{animation:in .25s}}@keyframes in{from{opacity:0}}
+.btn{margin-top:16px;width:100%;padding:11px 16px;border:2px solid var(--blue);border-radius:99px;background:var(--blue);color:var(--butter);font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--butter);color:var(--blue);width:auto;margin-top:0}.btn:disabled{opacity:.5}
+.drop{border:2px dashed var(--blue);border-radius:14px;padding:22px;text-align:center;background:#f5f1ff;cursor:pointer}.drop img{max-width:100%;max-height:180px}
+.imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.imgs figure{margin:0}.imgs img{width:100%;aspect-ratio:1;object-fit:contain;border:1px solid var(--line);border-radius:10px}figcaption{font-size:12px;color:var(--mut)}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;color:#fff}.ok{background:var(--blue)}.warn{background:var(--amber)}.bad{background:var(--red)}
+.meter{height:12px;border-radius:6px;position:relative;margin:14px 0 4px}.meter i{position:absolute;top:-5px;width:4px;height:22px;background:var(--ink)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}ul{padding-left:20px}.mut{color:var(--mut);font-size:13px}.miss{color:var(--amber);font-weight:700}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.vgrid img{width:100%;border-radius:10px}
+.empty{display:grid;place-items:center;min-height:260px;padding:36px;text-align:center;color:var(--mut)}
+footer{background:var(--butter);color:var(--blue)}footer p{margin:0;padding:24px clamp(16px,5vw,64px);max-width:52ch}
+footer svg{display:block;width:100%;margin-bottom:-3.5%}footer text{font:600 170px var(--hand);fill:var(--blue)}
+@media(max-width:860px){main,.intro,.vgrid{grid-template-columns:1fr}.items{grid-template-columns:1fr 1fr}}
 
-/* lavender layout */
-:root{color-scheme:light;--ink:#2a2148;--mut:#6b6390;--bg:#f7f4ff;--card:#fff;--line:#e4ddf7;--teal:#1f7a68;--amber:#a86a12;--red:#c23b5a;--vio:#7058d6;--lav:#e6deff}
-html{scroll-behavior:smooth}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px clamp(16px,5vw,64px);background:var(--lav)}
-.logo{font-weight:800;font-size:20px}
-nav{padding:0;gap:6px}nav button{border:0;border-radius:99px;padding:8px 16px}nav button[aria-selected=true]{background:#fff}
-.stage{position:relative;height:300px;overflow:hidden;background:linear-gradient(var(--lav),#cfc0fb 70%,#f7d9ec);display:flex;justify-content:center;align-items:flex-end}
-.word{position:absolute;top:30px;width:100%;text-align:center;font-size:17vw;font-weight:800;line-height:1;color:#ffffffa6}
-.box{position:relative;width:200px;height:170px;margin-bottom:28px;border-radius:14px;background:#8f78e8;box-shadow:34px 22px 40px #4b358f40;display:grid;place-items:center;color:#fff;font-size:64px}
-.intro,.facts,.cards,.steps,.cta,main{max-width:1180px;margin-left:auto;margin-right:auto}
-.intro{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;padding:36px 20px;align-items:end}
-h1{font-size:clamp(30px,4.4vw,52px);line-height:1.1;font-weight:700}.intro p{color:var(--mut);margin:0 0 14px}
-.go{display:inline-block;background:var(--vio);color:#fff;padding:11px 22px;border-radius:99px;text-decoration:none;font-weight:700}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px;border-top:1px solid var(--line)}
-.facts b{display:block;font-size:34px;color:var(--vio)}.facts span{color:var(--mut);font-size:13px}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:30px 20px}
-.cards div{background:#eee8ff;border-radius:16px;padding:18px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;border:2px solid transparent;transition:.2s}
-.cards div:hover{background:#d8ccff;border-color:var(--vio);transform:translateY(-4px)}.cards i{font-style:normal;font-size:34px;margin-bottom:auto}.cards small{color:var(--mut)}
-main{scroll-margin-top:10px}.panel{border-radius:18px;box-shadow:0 10px 30px #7058d61a}
-.btn{background:var(--vio);border-radius:99px}.btn.alt{background:#f0ebff;border:0}.drop{background:#f5f1ff;border-color:#bfaef5}
-.empty{display:grid;place-items:center;min-height:300px;padding:40px;font-size:19px;background:linear-gradient(#fff 40%,#ece5ff)}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:36px 20px}.steps div{border-top:3px solid #bfaef5;padding-top:10px}.steps small{display:block;color:var(--mut)}
-.cta{text-align:center;background:linear-gradient(120deg,#e6deff,#fbe0ef);border-radius:22px;padding:40px 20px;margin-bottom:40px}
-@media(max-width:860px){.intro,.facts{grid-template-columns:1fr}.cards,.steps{grid-template-columns:1fr 1fr}}
-.stage{position:relative;overflow:hidden}
-.ghost{position:absolute;top:50%;left:100%;margin-top:-80px;font-size:120px;line-height:160px;z-index:2;animation:drift 9s linear infinite}
+:root{--blue:#35208a;--pink:#e6deff;--butter:#f7d9ec;--cream:#f7f4ff;--line:#e4ddf7;--teal:#cfc0fb}
+.stripes{background:repeating-linear-gradient(90deg,#e6deff 0 32px,#f7d9ec 32px 64px)}
+.shelf{background:#e6deff;color:var(--blue)}.ribbon path[fill]{fill:#e6deff}
+.btn{background:#e6deff;color:var(--blue)}.btn.alt,footer{background:#f7d9ec}.drop{background:#f5f1ff}
+.ok{background:var(--blue)}#orbit [data-o]{transition:scale .2s}#orbit [data-o]:hover{scale:1.04}
+
+body{background:linear-gradient(180deg,#e6deff,#f7f4ff 650px) no-repeat #f7f4ff}
+.stripes{background:linear-gradient(90deg,#35208a,#e6deff,#35208a)}
+.shelf{background:linear-gradient(180deg,#35208a,#6a4fd0);color:#e6deff}.ribbon path[fill]{fill:#35208a}
+.btn{background:linear-gradient(135deg,#35208a,#6a4fd0);color:#e6deff}.btn.alt{background:#e6deff;color:#35208a}
+footer{background:linear-gradient(180deg,#f7f4ff,#e6deff)}
+
+body{background:#f7f4ff}.stripes{display:none}
+h1,h2,.logo,nav button,.shelf strong,footer text{font-weight:800;letter-spacing:-.02em}
+header{background:#e6deff;padding-top:18px;padding-bottom:18px}.logo{font-size:22px;color:#2a2148}
+nav button{font-size:16px;font-weight:500;color:#6b6390;border:0;padding:10px 20px}nav button[aria-selected=true]{background:#fff;color:#2a2148}
+.stage{position:relative;overflow:hidden;height:clamp(190px,24vw,360px);background:linear-gradient(#e6deff,#cfc0fb 70%,#f7d9ec)}
+.word{position:absolute;bottom:6%;width:100%;text-align:center;font-size:17vw;font-weight:800;line-height:1;color:#ffffffa6}
+.ghost{position:absolute;top:50%;left:100%;margin-top:-80px;font-size:clamp(80px,9vw,130px);line-height:160px;z-index:2;animation:drift 9s linear infinite}
 .ghost span{display:block;filter:drop-shadow(0 18px 20px rgba(80,55,160,.35));animation:bob 1.6s ease-in-out infinite alternate}
 @keyframes drift{to{left:-170px}}@keyframes bob{from{transform:translateY(-14px) rotate(-6deg)}to{transform:translateY(14px) rotate(6deg)}}
-@media(prefers-reduced-motion:reduce){.ghost{left:calc(50% - 60px);animation:none}.ghost span{animation:none}}
-</style></head><body>
-<header><div class="logo">Catalog Genius</div><nav role="tablist"><button role="tab" id="t1" aria-selected="true">Create a listing</button><button role="tab" id="t2" aria-selected="false">Check an image</button><button role="tab" id="t3" aria-selected="false">Bulk images</button></nav></header>
-<div class="stage" aria-hidden="true"><div class="word">CATALOG</div><div class="ghost"><span>👻</span></div></div>
-<section class="intro"><h1>Listings that keep your small business moving.</h1><div><p>Turn one phone photo into product images and a listing, and see how far an image can be trusted.</p><a class="go" href="#create">Start with a photo</a></div></section>
-<section class="facts"><div><b>2</b><span>listing languages: English and Kannada</span></div><div><b>2</b><span>store exports: Shopify and WooCommerce</span></div><div><b>1</b><span>phone photo to begin</span></div></section>
-<section class="cards"><div><i aria-hidden="true">📸</i><strong>Packshot</strong><small>Clean product image with a fidelity check</small></div><div><i aria-hidden="true">🪴</i><strong>Lifestyle scene</strong><small>Your product placed in a setting</small></div><div><i aria-hidden="true">📝</i><strong>Listing</strong><small>English or Kannada, from your facts</small></div><div><i aria-hidden="true">🔍</i><strong>Image check</strong><small>Real or AI estimate, not proof</small></div></section>
+@media(prefers-reduced-motion:reduce){.ghost{animation:none;left:28%}.ghost span{animation:none}}
+h1{color:#2a2148}.go,.btn{background:#35208a;color:#fff;border:0}.btn.alt{background:#f0ebff;color:#2a2148}
+footer{background:#e6deff}
+body{background:linear-gradient(180deg,#e6deff 0,#cfc0fb 420px,#f7d9ec 620px,#f7f4ff 900px) no-repeat #f7f4ff}
+.ok{background:#2a2148}.warn{background:#35208a}.miss{color:#35208a}
 
+body{background:linear-gradient(180deg,#d9ceff 0,#bba8f5 420px,#f2c9e4 620px,#f7f4ff 900px) no-repeat #f7f4ff}
+.word,footer text{font-family:"Bagel Fat One",system-ui,sans-serif;font-weight:400;letter-spacing:.01em}
+.word{color:#35208a}
+.ribbon text{font:700 19px "Plus Jakarta Sans",system-ui,sans-serif;fill:#fff}
+
+:root{--ink:#1c1438}
+.stripes{display:block;height:16px;background:repeating-linear-gradient(90deg,#35208a 0 32px,#e590c6 32px 64px)}
+.panel{border:2px solid #35208a}.drop{border:2px dashed #35208a}
+nav button{color:#1c1438}nav button[aria-selected=true]{border:2px dashed #35208a}
+.go{border:2px dashed #35208a;color:#1c1438}
+:root{--hand:"Fraunces",Georgia,serif}
+h1,h2,.logo,nav button,.shelf strong,.word,footer text,#orbit text{font-family:"Fraunces",Georgia,serif!important;font-weight:600;letter-spacing:-.04em;font-optical-sizing:auto}
+.shelf h2,.shelf strong,.shelf small{color:#d9ceff}
+</style></head><body>
+<div class="stripes"></div>
+<header><div class="logo">Catalog Genius</div><nav role="tablist"><button role="tab" id="t1" aria-selected="true">Create a listing</button><button role="tab" id="t2" aria-selected="false">Check an image</button><button role="tab" id="t3" aria-selected="false">Generate images</button></nav></header>
+<div class="home">
+<div class="stage" aria-hidden="true"><div class="word">CATALOG</div><div class="ghost"><span>👻</span></div></div>
+<section class="intro"><div><h1>Snap it. List it. Sell it.</h1><p>Product images and listings for small businesses. Start with one photo and the facts you know.</p><a class="go" href="#create">Start with a photo</a></div>
+<svg id="orbit" viewBox="0 0 400 400" role="img" aria-label="A circle of products: camera, bag, candle, price tag, gift, lamp, bowl and phone"><circle cx="200" cy="200" r="138" fill="none" stroke="#a993f0" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/><circle cx="200" cy="200" r="72" fill="#fff"/><text x="200" y="194" text-anchor="middle" style="font:600 27px var(--hand);fill:#35208a"><tspan x="200">your next</tspan><tspan x="200" dy="32">listing</tspan></text><g data-o="-10" transform="translate(200 62) rotate(-10)" fill="#a993f0" stroke="#35208a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="-28" y="-16" width="56" height="38" rx="8"/><path d="M-12-16l5-9h14l5 9"/><circle cy="3" r="11" fill="#fff"/></g><g data-o="8" transform="translate(298 102) rotate(8)" fill="#e590c6" stroke="#35208a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-22-10h44l4 36h-52z"/><path d="M-10-8v-8a10 10 0 0 1 20 0v8" fill="none"/></g><g data-o="-10" transform="translate(338 200) rotate(-10)" fill="#a993f0" stroke="#35208a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="-15" y="-6" width="30" height="32" rx="5"/><path d="M0-6v-6"/><path d="M0-30q11 12 0 18q-11-6 0-18z" fill="#a993f0"/></g><g data-o="8" transform="translate(298 298) rotate(8)" fill="#e590c6" stroke="#35208a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-26-18h28l26 26-26 22-28-26z"/><circle cx="-14" cy="-6" r="5" fill="#fff"/></g><g data-o="-10" transform="translate(200 338) rotate(-10)" fill="#a993f0" stroke="#35208a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="-24" y="-8" width="48" height="34" rx="4"/><path d="M0-8v34M-24 6h48M0-8c-24-4-14-28 0 0c14-28 24-4 0 0" fill="none"/></g><g data-o="8" transform="translate(102 298) rotate(8)" fill="#a993f0" stroke="#35208a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-28 0a28 26 0 0 1 56 0z"/><path d="M-6 0h12l8 28h-28z" fill="#fff"/></g><g data-o="-10" transform="translate(62 200) rotate(-10)" fill="#e590c6" stroke="#35208a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-30-6q8-12 15 0q8-12 15 0q8-12 15 0q8-12 15 0q-4 32-30 32t-30-32z"/></g><g data-o="8" transform="translate(102 102) rotate(8)" fill="#e590c6" stroke="#35208a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="-16" y="-28" width="32" height="56" rx="7"/><rect x="-10" y="-20" width="20" height="36" fill="#fff"/></g></svg></section>
+<svg class="ribbon" viewBox="0 0 1200 90" aria-hidden="true"><path id="wave" d="M-20 45Q132.5 21 285 45T590 45T895 45T1200 45T1505 45" fill="none" stroke="#2a2148" stroke-width="46"/><text dy=".35em"><textPath href="#wave" startOffset="30" textLength="1180" lengthAdjust="spacing">Small shop, big shelf ✿ Less typing, more selling ✿ Small shop, big shelf ✿ Less typing, more selling ✿</textPath></text></svg>
+<section class="shelf"><h2>What you can make</h2><div class="items"><div><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M68 38c26 0 24 38-2 36" fill="none" stroke="#a993f0" stroke-width="9"/><rect x="18" y="24" width="52" height="64" rx="12" fill="#a993f0"/><path d="M31 24v64M55 24v64" stroke="#fff" stroke-width="9"/></svg><strong>Packshot</strong><small>Your product, clean and clear</small></div><div><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 55a42 40 0 0 1 84 0z" fill="#e590c6"/><path d="M40 55h20l12 35H28z" fill="#fff"/></svg><strong>Lifestyle scene</strong><small>Your product in a setting</small></div><div><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="20" y="10" width="60" height="80" rx="8" fill="#e590c6"/><path d="M32 30h36M32 48h36M32 66h22" stroke="#35208a" stroke-width="6" stroke-linecap="round"/></svg><strong>Listing</strong><small>Words built from your facts</small></div><div><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="42" cy="42" r="30" fill="#e590c6" stroke="#a993f0" stroke-width="9"/><path d="M64 64l26 26" stroke="#a993f0" stroke-width="11" stroke-linecap="round"/></svg><strong>Image check</strong><small>An AI estimate, not proof</small></div></div></section>
+<div class="stripes"></div>
+</div>
 <main id="create">
  <section>
   <div class="panel"><h2>Product photo</h2>
@@ -81,19 +113,19 @@ main{scroll-margin-top:10px}.panel{border-radius:18px;box-shadow:0 10px 30px #70
  <section id="vout"><div class="panel empty">Results show a verdict, the reasons behind it and a noise map of the image.</div></section>
 </main>
 
-<section class="steps"><div><strong>Add a photo</strong><small>Use your phone camera</small></div><div><strong>Tell us the facts</strong><small>Blank fields stay blank</small></div><div><strong>Review and edit</strong><small>Check images and text</small></div><div><strong>Export</strong><small>Download a store CSV</small></div></section>
-<section class="cta"><h2>Ready to list your next product?</h2><a class="go" href="#create">Create a listing</a></section>
 <main id="bulk" class="hide">
- <section><div class="panel"><h2>Images from a CSV</h2>
+ <section><div class="panel"><h2>Generate images from a CSV</h2>
   <label for="bfile">CSV with columns name,prompt (up to 50 rows)</label><input id="bfile" type="file" accept=".csv">
   <button class="btn" id="bgo" disabled>Generate images</button><p class="mut" id="bstatus" role="status"></p></div></section>
  <section><div class="panel" id="bout"><div class="empty">Upload a CSV to see each row's progress and preview here.</div></div></section>
 </main>
 
+<div class="stripes"></div>
+<footer><p>Made for small shops. Blank fields stay blank, and every export carries an AI-imagery disclosure.</p><svg viewBox="0 0 1000 170" aria-hidden="true"><text x="10" y="145" textLength="980" lengthAdjust="spacingAndGlyphs">catalog genius</text></svg></footer>
 <script>
 const $=id=>document.getElementById(id);let imgFile=null,vFile=null,job=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function tab(n){['create','check','bulk'].forEach((id,i)=>{$(id).classList.toggle('hide',n!=i+1);$('t'+(i+1)).setAttribute('aria-selected',n==i+1)})}
+function tab(n){document.body.dataset.tab=n;['create','check','bulk'].forEach((id,i)=>{$(id).classList.toggle('hide',n!=i+1);$('t'+(i+1)).setAttribute('aria-selected',n==i+1)})}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab(3);
 $('bfile').onchange=()=>$('bgo').disabled=!$('bfile').files.length;
 function rows(d,id){$('bout').innerHTML=(d.done&&d.rows.some(r=>r.status=='ok')?`<p><a href="/api/bulk/${id}/zip" download>Download zip</a></p>`:'')+'<div class="imgs">'+d.rows.map(r=>`<figure>${r.image_url?`<img alt="${esc(r.name)}" src="${esc(r.image_url)}"><figcaption>AI-generated illustration</figcaption>`:''}<figcaption><b>${esc(r.name)}</b>: ${esc(r.status)}${r.error?' ('+esc(r.error)+')':''}</figcaption></figure>`).join('')+'</div>'}
@@ -109,7 +141,7 @@ function pick(inp,drop,set,btn){const take=f=>{if(!f||!f.type.startsWith('image/
  ['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.style.borderColor=''}));
  drop.addEventListener('drop',ev=>take(ev.dataTransfer.files[0]))}
 pick($('file'),$('drop'),f=>imgFile=f,$('go'));pick($('vfile'),$('vdrop'),f=>vFile=f,$('vgo'));
-$('demo').onclick=async()=>{const c=document.createElement('canvas');c.width=c.height=700;const x=c.getContext('2d');x.fillStyle='#cfd3d1';x.fillRect(0,0,700,700);x.fillStyle='#6a4bb0';x.beginPath();x.roundRect(250,120,200,470,50);x.fill();x.fillStyle='#222';x.fillRect(285,70,130,60);
+$('demo').onclick=async()=>{const c=document.createElement('canvas');c.width=c.height=700;const x=c.getContext('2d');x.fillStyle='#cfc0fb';x.fillRect(0,0,700,700);x.fillStyle='#6a4bb0';x.beginPath();x.roundRect(250,120,200,470,50);x.fill();x.fillStyle='#2a2148';x.fillRect(285,70,130,60);
  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));imgFile=new File([b],'sample.jpg',{type:'image/jpeg'});$('drop').innerHTML=`<img alt="Sample photo" src="${URL.createObjectURL(b)}">`;$('go').disabled=false;$('name').value='Insulated water bottle'}
 async function post(url,fd){const r=await fetch(url,{method:'POST',body:fd});if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.detail||'Request failed')}return r}
 $('go').onclick=async()=>{$('go').disabled=true;$('status').textContent='Creating images and listing…';const t0=performance.now();
@@ -148,4 +180,18 @@ $('vgo').onclick=async()=>{$('vgo').disabled=true;$('vstatus').textContent='Anal
 // bring the tool into view when a tab is picked
 for(const [b,m] of [['t1','create'],['t2','check']])$(b).addEventListener('click',()=>$(m).scrollIntoView());
 document.querySelectorAll('a.go').forEach(a=>a.addEventListener('click',()=>tab(1)));
-</script></body></html>
+</script><script>
+(()=>{const o=document.getElementById('orbit'),g=[...o.querySelectorAll('[data-o]')];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let a=0,push=0,last=null,prev=0,sy=scrollY;
+addEventListener('pointermove',e=>{if(last!==null)push+=(e.clientX-last)*.012;last=e.clientX},{passive:true});
+addEventListener('touchmove',e=>{const x=e.touches[0].clientX;if(last!==null)push+=(x-last)*.012;last=x},{passive:true});
+addEventListener('touchstart',()=>last=null,{passive:true});
+addEventListener('scroll',()=>{push+=(scrollY-sy)*.008;sy=scrollY},{passive:true});
+function step(t){const d=Math.min(t-prev,50)/1000;prev=t;push=Math.max(-4,Math.min(4,push));
+a+=d*((still?0:.25)+push);push*=Math.pow(.08,d);
+g.forEach((el,i)=>{const r=a+(i/g.length)*2*Math.PI-Math.PI/2;
+el.setAttribute('transform',`translate(${200+138*Math.cos(r)} ${200+138*Math.sin(r)}) rotate(${el.dataset.o})`)});
+requestAnimationFrame(step)}requestAnimationFrame(step)})();
+</script>
+</body></html>
