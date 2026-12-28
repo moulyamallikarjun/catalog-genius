@@ -6,9 +6,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from PIL import Image
 from .pipeline import create, verify, listing, export
+from .bulk import router as bulk_router
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]; OUT = ROOT / "outputs"; OUT.mkdir(exist_ok=True)
 app = FastAPI(title="Catalog Genius", version="0.1.0")
+app.include_router(bulk_router)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.mount("/outputs", StaticFiles(directory=OUT), name="outputs")
 
