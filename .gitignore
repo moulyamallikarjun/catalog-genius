@@ -4,6 +4,10 @@ __pycache__/
 .pytest_cache/
 outputs/*
 !outputs/.gitkeep
+<<<<<<< Updated upstream
 
 .env
 detector/data/
+=======
+data/genimage/
+>>>>>>> Stashed changes
