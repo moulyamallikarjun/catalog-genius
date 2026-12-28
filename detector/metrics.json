@@ -1,0 +1,24 @@
+{
+  "n_test": 7000,
+  "accuracy_all": 0.8518571428571429,
+  "accuracy_without_midjourney": 0.888,
+  "midjourney_accuracy_unseen": 0.382,
+  "confusion_[[real_ok,real_as_ai],[ai_as_real,ai_ok]]": [
+    [
+      3153,
+      347
+    ],
+    [
+      690,
+      2810
+    ]
+  ],
+  "real_called_ai_at_0.5": 0.09914285714285714,
+  "real_called_likely_ai": 0.047142857142857146,
+  "inconclusive_share": 0.1682857142857143,
+  "accuracy_when_decided": 0.9022672621092408,
+  "thresholds": {
+    "low": 0.28245833316955815,
+    "high": 0.7334126560142655
+  }
+}
