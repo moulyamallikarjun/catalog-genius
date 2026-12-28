@@ -74,6 +74,15 @@ def fidelity(orig_rgb, orig_mask, final_rgb, final_alpha):
     return {"passed": ok, "delta_e": round(de, 2), "hist_corr": round(hc, 3),
             "reason": "Product colour and shape preserved" if ok else "Product colour drifted - flagged for re-generation / review"}
 
+def _gate(orig_rgb, orig_mask, enh, shots):
+    """Both published images must pass. Top-level numbers are the worst of the two."""
+    res = {k: fidelity(orig_rgb, orig_mask, np.array(im), _alpha_of(enh, im.size, frac)) for k, (im, frac) in shots.items()}
+    bad = [k for k, r in res.items() if not r["passed"]]
+    de = [r["delta_e"] for r in res.values() if r["delta_e"] is not None]
+    hc = [r["hist_corr"] for r in res.values() if r["hist_corr"] is not None]
+    return {"passed": not bad, "delta_e": max(de, default=None), "hist_corr": min(hc, default=None),
+            "reason": "Product colour and shape preserved" if not bad else "Fidelity check failed on: " + ", ".join(bad), **res}
+
 def run(data_img: Image.Image, outdir):
     img = _fit(data_img); rgba, mask, method = cutout(img); enh = enhance(rgba)
     colour = dominant_colour(np.array(img), mask)
@@ -84,13 +93,12 @@ def run(data_img: Image.Image, outdir):
     life = _place(enh, Image.fromarray(wall.astype(np.uint8)), frac=.62)
     disc = PngImagePlugin.PngInfo(); disc.add_text("AIDisclosure", "Background/scene synthetically generated; product pixels from seller photo.")
     pack.save(outdir / "packshot.png", pnginfo=disc); life.save(outdir / "lifestyle.png", pnginfo=disc); img.save(outdir / "original.jpg", quality=92)
-    pa = np.array(pack); fa = _alpha_of(enh, pack.size)
-    fid = fidelity(np.array(img), mask, pa, fa)
+    fid = _gate(np.array(img), mask, enh, {"packshot": (pack, .78), "lifestyle": (life, .62)})
     return {"engines": {"cutout": method, "scene": "procedural"}, "cutout_method": method, "detected_colour": colour, "fidelity": fid, "ai_generated": {"packshot": "background removed/enhanced (product unchanged)", "lifestyle": "scene synthesised, product unchanged"}}
 
-def _alpha_of(enh, size):
-    """Alpha footprint of the product as placed in the packshot (same geometry as _place)."""
-    bb = enh.getbbox(); p = enh.crop(bb); s = CANVAS * .78 / max(p.size)
+def _alpha_of(enh, size, frac):
+    """Alpha footprint of the product as placed on the canvas (same geometry as _place)."""
+    bb = enh.getbbox(); p = enh.crop(bb); s = CANVAS * frac / max(p.size)
     p = p.resize((max(1, int(p.width * s)), max(1, int(p.height * s))), Image.LANCZOS)
     x, y = (CANVAS - p.width) // 2, int((CANVAS - p.height) * .55); a = np.zeros(size[::-1], np.uint8)
     a[y:y + p.height, x:x + p.width] = np.array(p)[..., 3]; return a

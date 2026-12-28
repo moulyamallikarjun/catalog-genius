@@ -1,4 +1,4 @@
-import io, json, uuid, pathlib
+import io, json, uuid, pathlib, inspect
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -22,10 +22,12 @@ def health(): return {"ok": True}
 @app.post("/api/create")
 async def create_listing(image: UploadFile = File(...), fields: str = Form("{}"), lang: str = Form("en")):
     raw = await image.read(); im = _img(raw); jid = uuid.uuid4().hex[:10]; d = OUT / jid; d.mkdir()
-    res = create.run(im, d); lst = listing.build(json.loads(fields or "{}"), lang, res["detected_colour"])
-    trust = verify.analyze((d / "lifestyle.png").read_bytes()); trust.pop("heatmap_png_b64")
+    res = create.run(im, d); 
+    extra = {"image_path": d / "original.jpg"} if "image_path" in inspect.signature(listing.build).parameters else {}
+    lst = listing.build(json.loads(fields or "{}"), lang, res["detected_colour"], **extra)
+    engines = {**res.pop("engines", {}), **lst.pop("engines", {})}
     return {"job_id": jid, "images": {k: f"/outputs/{jid}/{k}.{'jpg' if k == 'original' else 'png'}" for k in ("original", "packshot", "lifestyle")},
-            **res, "listing": lst, "needs_review": (not res["fidelity"]["passed"]) or bool(lst["missing_fields"])}
+            **res, "engines": engines, "listing": lst, "needs_review": (not res["fidelity"]["passed"]) or bool(lst["missing_fields"])}
 
 @app.post("/api/verify")
 async def verify_image(image: UploadFile = File(...)):
