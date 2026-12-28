@@ -5,6 +5,33 @@ from PIL import Image
 
 AI_MARKERS = [b"midjourney", b"dall-e", b"dalle", b"stable diffusion", b"firefly", b"imagen", b"flux", b"trainedAlgorithmicMedia"]
 
+import pathlib, functools
+from PIL import ImageOps
+HEAD = pathlib.Path(__file__).resolve().parents[3] / "detector" / "head.npz"
+
+@functools.lru_cache(maxsize=1)
+def _clip():
+    try:
+        import torch
+        from transformers import CLIPImageProcessor, CLIPVisionModelWithProjection
+        name = "openai/clip-vit-large-patch14"
+        return (torch, CLIPImageProcessor.from_pretrained(name),
+                CLIPVisionModelWithProjection.from_pretrained(name).eval(), np.load(HEAD))
+    except Exception as e:
+        print("CLIP unavailable, using baseline:", e)
+
+def clip_score(img):
+    m = _clip()
+    if m is None: return None
+    torch, proc, model, h = m
+    size = int(h["size"]); b = io.BytesIO()
+    ImageOps.exif_transpose(img).convert("RGB").resize((size, size), Image.BICUBIC).save(b, "JPEG", quality=85)
+    px = proc(images=Image.open(b).convert("RGB"), return_tensors="pt").pixel_values
+    with torch.no_grad():
+        e = model(pixel_values=px).image_embeds
+    e = torch.nn.functional.normalize(e, dim=-1)[0].numpy()
+    return float(e @ h["coef"] + h["intercept"]), float(h["low"]), float(h["high"])
+
 def provenance(data, img):
     ex = img.getexif(); cam = " ".join(str(ex.get(k, "")) for k in (271, 272)).strip()
     c2pa = False
@@ -34,17 +61,19 @@ def pixel_score(gray):
 def analyze(data: bytes):
     img = Image.open(io.BytesIO(data)); prov = provenance(data, img); rgb = np.array(img.convert("RGB"))
     raw, z, f = pixel_score(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32))
-    logit = (raw - .45) * 7                                            # placeholder calibration (fit isotonic/Platt on held-out set)
+    clip = clip_score(img)
+    engine = "clip" if clip else "baseline"
+    logit, low, high = clip if clip else ((raw - .45) * 7, .32, .68)
     reasons = []
     if prov["ai_marker"]: logit += 4; reasons.append(f"Metadata names an AI tool ({prov['ai_marker']}).")
     if prov["camera"]: logit -= 1.2; reasons.append(f"Camera EXIF present ({prov['camera']}); consistent with a real capture.")
-    else: logit += .5; reasons.append("No camera EXIF; common for AI images, but also for screenshots and re-uploads.")
+    else: logit += 0 if clip else .5; reasons.append("No camera EXIF; common for AI images, but also for screenshots and re-uploads.")
     if prov["c2pa_manifest"]: reasons.append("C2PA provenance manifest found - verify its signer before trusting.")
     if f["smooth"] > .6: reasons.append("Unusually smooth texture: low sensor-like noise.")
-    if f["incons"] > .5: reasons.append("Noise level varies strongly between regions (see heatmap).")
+    if f["incons"] > .5: reasons.append("Noise level varies strongly between regions (see noise map).")
     if f["peak"] > 10: reasons.append("Periodic high-frequency pattern typical of generator up-sampling.")
     p = float(1 / (1 + np.exp(-logit)))
-    verdict = "likely_ai" if p >= .68 else "likely_real" if p <= .32 else "inconclusive"
+    verdict = "likely_ai" if p >= high else "likely_real" if p <= low else "inconclusive"
     if min(img.size) < 256 or (img.format == "JPEG" and f["noise"] < 1.2 and not prov["camera"]):
         verdict, _ = "inconclusive", reasons.append("Small or heavily compressed image: pixel evidence is unreliable.")
     zn = cv2.resize((z / (z.max() + 1e-6) * 255).astype(np.uint8), (rgb.shape[1], rgb.shape[0]), interpolation=cv2.INTER_CUBIC)
@@ -53,4 +82,5 @@ def analyze(data: bytes):
     return {"verdict": verdict, "p_ai": round(p, 3), "confidence_pct": round(100 * max(p, 1 - p)) if verdict != "inconclusive" else None,
             "reasons": reasons, "provenance": prov, "signals": {k: round(float(v), 3) for k, v in f.items()},
             "heatmap_png_b64": base64.b64encode(buf.getvalue()).decode(),
-            "disclaimer": "Estimate from a baseline detector. Not proof; never use alone to accuse a seller."}
+            "engine": engine, "thresholds": {"low": round(low, 3), "high": round(high, 3)},
+            "disclaimer": "Estimate from an automated detector. Not proof; never use alone to accuse a seller."}
