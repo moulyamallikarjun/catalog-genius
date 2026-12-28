@@ -45,9 +45,14 @@ main{scroll-margin-top:10px}.panel{border-radius:18px;box-shadow:0 10px 30px #70
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:36px 20px}.steps div{border-top:3px solid #bfaef5;padding-top:10px}.steps small{display:block;color:var(--mut)}
 .cta{text-align:center;background:linear-gradient(120deg,#e6deff,#fbe0ef);border-radius:22px;padding:40px 20px;margin-bottom:40px}
 @media(max-width:860px){.intro,.facts{grid-template-columns:1fr}.cards,.steps{grid-template-columns:1fr 1fr}}
+.stage{position:relative;overflow:hidden}
+.ghost{position:absolute;top:50%;left:100%;margin-top:-80px;font-size:120px;line-height:160px;z-index:2;animation:drift 9s linear infinite}
+.ghost span{display:block;filter:drop-shadow(0 18px 20px rgba(80,55,160,.35));animation:bob 1.6s ease-in-out infinite alternate}
+@keyframes drift{to{left:-170px}}@keyframes bob{from{transform:translateY(-14px) rotate(-6deg)}to{transform:translateY(14px) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.ghost{left:calc(50% - 60px);animation:none}.ghost span{animation:none}}
 </style></head><body>
-<header><div class="logo">Catalog Genius</div><nav role="tablist"><button role="tab" id="t1" aria-selected="true">Create a listing</button><button role="tab" id="t2" aria-selected="false">Check an image</button></nav></header>
-<div class="stage" aria-hidden="true"><div class="word">CATALOG</div><div class="box">📦</div></div>
+<header><div class="logo">Catalog Genius</div><nav role="tablist"><button role="tab" id="t1" aria-selected="true">Create a listing</button><button role="tab" id="t2" aria-selected="false">Check an image</button><button role="tab" id="t3" aria-selected="false">Bulk images</button></nav></header>
+<div class="stage" aria-hidden="true"><div class="word">CATALOG</div><div class="ghost"><span>👻</span></div></div>
 <section class="intro"><h1>Listings that keep your small business moving.</h1><div><p>Turn one phone photo into product images and a listing, and see how far an image can be trusted.</p><a class="go" href="#create">Start with a photo</a></div></section>
 <section class="facts"><div><b>2</b><span>listing languages: English and Kannada</span></div><div><b>2</b><span>store exports: Shopify and WooCommerce</span></div><div><b>1</b><span>phone photo to begin</span></div></section>
 <section class="cards"><div><i aria-hidden="true">📸</i><strong>Packshot</strong><small>Clean product image with a fidelity check</small></div><div><i aria-hidden="true">🪴</i><strong>Lifestyle scene</strong><small>Your product placed in a setting</small></div><div><i aria-hidden="true">📝</i><strong>Listing</strong><small>English or Kannada, from your facts</small></div><div><i aria-hidden="true">🔍</i><strong>Image check</strong><small>Real or AI estimate, not proof</small></div></section>
@@ -78,11 +83,26 @@ main{scroll-margin-top:10px}.panel{border-radius:18px;box-shadow:0 10px 30px #70
 
 <section class="steps"><div><strong>Add a photo</strong><small>Use your phone camera</small></div><div><strong>Tell us the facts</strong><small>Blank fields stay blank</small></div><div><strong>Review and edit</strong><small>Check images and text</small></div><div><strong>Export</strong><small>Download a store CSV</small></div></section>
 <section class="cta"><h2>Ready to list your next product?</h2><a class="go" href="#create">Create a listing</a></section>
+<main id="bulk" class="hide">
+ <section><div class="panel"><h2>Images from a CSV</h2>
+  <label for="bfile">CSV with columns name,prompt (up to 50 rows)</label><input id="bfile" type="file" accept=".csv">
+  <button class="btn" id="bgo" disabled>Generate images</button><p class="mut" id="bstatus" role="status"></p></div></section>
+ <section><div class="panel" id="bout"><div class="empty">Upload a CSV to see each row's progress and preview here.</div></div></section>
+</main>
+
 <script>
 const $=id=>document.getElementById(id);let imgFile=null,vFile=null,job=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function tab(n){$('create').classList.toggle('hide',n!=1);$('check').classList.toggle('hide',n!=2);$('t1').ariaSelected=n==1;$('t2').ariaSelected=n==2;$('t1').setAttribute('aria-selected',n==1);$('t2').setAttribute('aria-selected',n==2)}
-$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+function tab(n){['create','check','bulk'].forEach((id,i)=>{$(id).classList.toggle('hide',n!=i+1);$('t'+(i+1)).setAttribute('aria-selected',n==i+1)})}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab(3);
+$('bfile').onchange=()=>$('bgo').disabled=!$('bfile').files.length;
+function rows(d,id){$('bout').innerHTML=(d.done&&d.rows.some(r=>r.status=='ok')?`<p><a href="/api/bulk/${id}/zip" download>Download zip</a></p>`:'')+'<div class="imgs">'+d.rows.map(r=>`<figure>${r.image_url?`<img alt="${esc(r.name)}" src="${esc(r.image_url)}"><figcaption>AI-generated illustration</figcaption>`:''}<figcaption><b>${esc(r.name)}</b>: ${esc(r.status)}${r.error?' ('+esc(r.error)+')':''}</figcaption></figure>`).join('')+'</div>'}
+$('bgo').onclick=async()=>{$('bgo').disabled=true;$('bstatus').textContent='Uploading…';$('bout').innerHTML='';
+ try{const fd=new FormData();fd.append('file',$('bfile').files[0]);const{bulk_id}=await(await post('/api/bulk',fd)).json();
+  for(;;){const r=await fetch('/api/bulk/'+bulk_id);if(!r.ok)throw new Error('Could not get the batch status');const d=await r.json();rows(d,bulk_id);
+   $('bstatus').textContent=`${d.rows.filter(x=>x.status=='ok'||x.status=='failed').length} of ${d.rows.length} finished`;
+   if(d.done)break;await new Promise(f=>setTimeout(f,2000))}}
+ catch(e){$('bstatus').textContent=e.message}$('bgo').disabled=false};
 function pick(inp,drop,set,btn){const take=f=>{if(!f||!f.type.startsWith('image/'))return;set(f);drop.innerHTML=`<img alt="Selected photo" src="${URL.createObjectURL(f)}">`;btn.disabled=false};
  inp.onchange=()=>take(inp.files[0]);
  ['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.style.borderColor='var(--teal)'}));
