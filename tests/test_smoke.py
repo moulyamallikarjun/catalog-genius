@@ -15,3 +15,9 @@ def test_create_verify_export():
     assert c.post("/api/export/shopify", json={"job_id": r["job_id"], "listing": r["listing"]}).status_code == 200
     v = c.post("/api/verify", files={"image": ("a.jpg", sample(), "image/jpeg")}).json()
     assert v["verdict"] in ("likely_ai", "likely_real", "inconclusive") and v["heatmap_png_b64"]
+
+def test_fallbacks_and_kannada(monkeypatch):
+    for k in ("MODEL_URL_SCENE", "MODEL_URL_LISTING"):
+        monkeypatch.delenv(k, raising=False)
+    r = c.post("/api/create", files={"image": ("a.jpg", sample(), "image/jpeg")}, data={"fields": '{"name":"Water bottle"}', "lang": "kn"})
+    assert r.status_code == 200 and r.json()["listing"]["title"]

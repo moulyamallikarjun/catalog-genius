@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Catalog Genius</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
 <style>
-:root{--ink:#14202B;--mut:#5B6B77;--bg:#F1F4F5;--card:#fff;--line:#D5DDE1;--teal:#0E6F68;--amber:#B7791F;--red:#B3261E;font-family:"Instrument Sans",system-ui,sans-serif}
-@media(prefers-color-scheme:dark){:root{--ink:#E8EEF1;--mut:#9AABB6;--bg:#0F171D;--card:#17222A;--line:#2B3A45;--teal:#3CC4B8;--amber:#E5A93D;--red:#FF7A70}}
+:root{color-scheme:dark;--ink:#E8EEF1;--mut:#9AABB6;--bg:#0F171D;--card:#17222A;--line:#2B3A45;--teal:#3CC4B8;--amber:#E5A93D;--red:#FF7A70;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
 header{padding:28px clamp(16px,4vw,48px) 8px}h1{font-size:clamp(26px,4vw,40px);margin:0;letter-spacing:-.02em}header p{margin:4px 0 0;color:var(--mut);max-width:60ch}
 nav{display:flex;gap:4px;padding:16px clamp(16px,4vw,48px) 0}nav button{border:0;background:none;color:var(--mut);font:inherit;font-weight:500;padding:10px 16px;border-bottom:3px solid transparent;cursor:pointer}
@@ -21,9 +20,37 @@ textarea{min-height:90px;resize:vertical}.row{display:grid;grid-template-columns
 .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}ul{padding-left:20px;margin:6px 0}.mut{color:var(--mut);font-size:13px}.hide{display:none}.miss{color:var(--amber);font-weight:500}
 .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.vgrid{grid-template-columns:1fr}}.vgrid img{width:100%;border-radius:6px}
 .empty{color:var(--mut);padding:40px 10px;text-align:center}@media(prefers-reduced-motion:no-preference){.panel{animation:in .25s}}@keyframes in{from{opacity:0}}
+
+/* lavender layout */
+:root{color-scheme:light;--ink:#2a2148;--mut:#6b6390;--bg:#f7f4ff;--card:#fff;--line:#e4ddf7;--teal:#1f7a68;--amber:#a86a12;--red:#c23b5a;--vio:#7058d6;--lav:#e6deff}
+html{scroll-behavior:smooth}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px clamp(16px,5vw,64px);background:var(--lav)}
+.logo{font-weight:800;font-size:20px}
+nav{padding:0;gap:6px}nav button{border:0;border-radius:99px;padding:8px 16px}nav button[aria-selected=true]{background:#fff}
+.stage{position:relative;height:300px;overflow:hidden;background:linear-gradient(var(--lav),#cfc0fb 70%,#f7d9ec);display:flex;justify-content:center;align-items:flex-end}
+.word{position:absolute;top:30px;width:100%;text-align:center;font-size:17vw;font-weight:800;line-height:1;color:#ffffffa6}
+.box{position:relative;width:200px;height:170px;margin-bottom:28px;border-radius:14px;background:#8f78e8;box-shadow:34px 22px 40px #4b358f40;display:grid;place-items:center;color:#fff;font-size:64px}
+.intro,.facts,.cards,.steps,.cta,main{max-width:1180px;margin-left:auto;margin-right:auto}
+.intro{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;padding:36px 20px;align-items:end}
+h1{font-size:clamp(30px,4.4vw,52px);line-height:1.1;font-weight:700}.intro p{color:var(--mut);margin:0 0 14px}
+.go{display:inline-block;background:var(--vio);color:#fff;padding:11px 22px;border-radius:99px;text-decoration:none;font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px;border-top:1px solid var(--line)}
+.facts b{display:block;font-size:34px;color:var(--vio)}.facts span{color:var(--mut);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:30px 20px}
+.cards div{background:#eee8ff;border-radius:16px;padding:18px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;border:2px solid transparent;transition:.2s}
+.cards div:hover{background:#d8ccff;border-color:var(--vio);transform:translateY(-4px)}.cards i{font-style:normal;font-size:34px;margin-bottom:auto}.cards small{color:var(--mut)}
+main{scroll-margin-top:10px}.panel{border-radius:18px;box-shadow:0 10px 30px #7058d61a}
+.btn{background:var(--vio);border-radius:99px}.btn.alt{background:#f0ebff;border:0}.drop{background:#f5f1ff;border-color:#bfaef5}
+.empty{display:grid;place-items:center;min-height:300px;padding:40px;font-size:19px;background:linear-gradient(#fff 40%,#ece5ff)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:36px 20px}.steps div{border-top:3px solid #bfaef5;padding-top:10px}.steps small{display:block;color:var(--mut)}
+.cta{text-align:center;background:linear-gradient(120deg,#e6deff,#fbe0ef);border-radius:22px;padding:40px 20px;margin-bottom:40px}
+@media(max-width:860px){.intro,.facts{grid-template-columns:1fr}.cards,.steps{grid-template-columns:1fr 1fr}}
 </style></head><body>
-<header><h1>Catalog Genius</h1><p>Turn one phone photo into a marketplace-ready listing, and see how far any product image can be trusted.</p></header>
-<nav role="tablist"><button role="tab" id="t1" aria-selected="true">Create a listing</button><button role="tab" id="t2" aria-selected="false">Check an image</button></nav>
+<header><div class="logo">Catalog Genius</div><nav role="tablist"><button role="tab" id="t1" aria-selected="true">Create a listing</button><button role="tab" id="t2" aria-selected="false">Check an image</button></nav></header>
+<div class="stage" aria-hidden="true"><div class="word">CATALOG</div><div class="box">📦</div></div>
+<section class="intro"><h1>Listings that keep your small business moving.</h1><div><p>Turn one phone photo into product images and a listing, and see how far an image can be trusted.</p><a class="go" href="#create">Start with a photo</a></div></section>
+<section class="facts"><div><b>2</b><span>listing languages: English and Kannada</span></div><div><b>2</b><span>store exports: Shopify and WooCommerce</span></div><div><b>1</b><span>phone photo to begin</span></div></section>
+<section class="cards"><div><i aria-hidden="true">📸</i><strong>Packshot</strong><small>Clean product image with a fidelity check</small></div><div><i aria-hidden="true">🪴</i><strong>Lifestyle scene</strong><small>Your product placed in a setting</small></div><div><i aria-hidden="true">📝</i><strong>Listing</strong><small>English or Kannada, from your facts</small></div><div><i aria-hidden="true">🔍</i><strong>Image check</strong><small>Real or AI estimate, not proof</small></div></section>
 
 <main id="create">
  <section>
@@ -36,7 +63,7 @@ textarea{min-height:90px;resize:vertical}.row{display:grid;grid-template-columns
    <div class="row"><div><label for="material">Material</label><input id="material"></div><div><label for="size">Size</label><input id="size"></div></div>
    <label for="colour">Colour (leave blank to detect from photo)</label><input id="colour">
    <label for="features">Features (one per line)</label><textarea id="features"></textarea>
-   <label for="lang">Listing language</label><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option></select>
+   <label for="lang">Listing language</label><select id="lang"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option></select>
    <button class="btn" id="go" disabled>Create listing</button><p class="mut" id="status" role="status"></p></div>
  </section>
  <section id="out"><div class="panel empty">Add a photo to create your packshot, lifestyle scene and listing. Fields you leave blank stay blank; nothing is invented.</div></section>
@@ -46,9 +73,11 @@ textarea{min-height:90px;resize:vertical}.row{display:grid;grid-template-columns
  <section><div class="panel"><h2>Image to check</h2>
   <label class="drop" for="vfile" id="vdrop">Drop an image here or tap to choose</label><input id="vfile" type="file" accept="image/*" hidden>
   <button class="btn" id="vgo" disabled>Analyse image</button><p class="mut" id="vstatus" role="status"></p></div></section>
- <section id="vout"><div class="panel empty">Results show a verdict, the reasons behind it and a heatmap of regions that drove the score.</div></section>
+ <section id="vout"><div class="panel empty">Results show a verdict, the reasons behind it and a noise map of the image.</div></section>
 </main>
 
+<section class="steps"><div><strong>Add a photo</strong><small>Use your phone camera</small></div><div><strong>Tell us the facts</strong><small>Blank fields stay blank</small></div><div><strong>Review and edit</strong><small>Check images and text</small></div><div><strong>Export</strong><small>Download a store CSV</small></div></section>
+<section class="cta"><h2>Ready to list your next product?</h2><a class="go" href="#create">Create a listing</a></section>
 <script>
 const $=id=>document.getElementById(id);let imgFile=null,vFile=null,job=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -67,9 +96,12 @@ $('go').onclick=async()=>{$('go').disabled=true;$('status').textContent='Creatin
  const fd=new FormData();fd.append('image',imgFile);fd.append('lang',$('lang').value);
  fd.append('fields',JSON.stringify(Object.fromEntries(['name','brand','price','material','size','colour','features'].map(k=>[k,$(k).value]))));
  try{const d=await(await post('/api/create',fd)).json();job=d;$('status').textContent=`Done in ${((performance.now()-t0)/1000).toFixed(1)} s`;render(d)}catch(e){$('status').textContent=e.message}$('go').disabled=false};
+// engine badges: amber = fallback, nothing if the field is missing
+const FALLBACK=['grabcut','procedural','template','baseline'];
+const badges=e=>Object.entries(e||{}).filter(([k,v])=>v&&v!=='none').map(([k,v])=>`<span class="badge ${FALLBACK.includes(v)?'warn':'ok'}">${esc(k)}: ${esc(v)}</span>`).join(' ');
 function render(d){const f=d.fidelity,l=d.listing;
- $('out').innerHTML=`<div class="panel"><h2>Images</h2><div class="imgs">${['original','packshot','lifestyle'].map(k=>`<figure><img alt="${k}" src="${d.images[k]}"><figcaption>${{original:'Your photo',packshot:'Packshot (product unchanged)',lifestyle:'Lifestyle scene (AI background)'}[k]}</figcaption></figure>`).join('')}</div>
- <p><span class="badge ${f.passed?'ok':'bad'}">${f.passed?'Fidelity passed':'Fidelity failed'}</span> <span class="mut">${esc(f.reason)} · colour shift ΔE ${f.delta_e} · cut-out: ${d.cutout_method}</span></p></div>
+ $('out').innerHTML=`<div class="panel"><h2>Images</h2><div class="imgs">${['original','packshot','lifestyle'].map(k=>`<figure><img alt="${k}" src="${d.images[k]}"><figcaption>${{original:'Your photo',packshot:'Packshot (product unchanged)',lifestyle:d.engines?.scene==='sdxl'?'Lifestyle scene (AI background)':'Lifestyle scene'}[k]}</figcaption></figure>`).join('')}</div>
+ <p><span class="badge ${f.passed?'ok':'bad'}">${f.passed?'Fidelity passed':'Fidelity failed'}</span> <span class="mut">${esc(f.reason)} · colour shift ΔE ${f.delta_e} · cut-out: ${d.cutout_method}</span></p><p>${badges(d.engines)}</p></div>
  <div class="panel"><h2>Listing <span class="mut">(edit before export)</span></h2>
  <label for="lt">Title</label><input id="lt" value="${esc(l.title)}">
  <label for="lb">Highlights (one per line)</label><textarea id="lb">${esc(l.bullets.join('\n'))}</textarea>
@@ -85,9 +117,15 @@ function render(d){const f=d.fidelity,l=d.listing;
 $('vgo').onclick=async()=>{$('vgo').disabled=true;$('vstatus').textContent='Analysing…';const fd=new FormData();fd.append('image',vFile);
  try{const v=await(await post('/api/verify',fd)).json();$('vstatus').textContent='';
   const lab={likely_ai:['Likely AI-generated','bad'],likely_real:['Likely real photo','ok'],inconclusive:['Inconclusive','warn']}[v.verdict];
+  const low=v.thresholds?.low??.32,high=v.thresholds?.high??.68;
+  const bar=`linear-gradient(90deg,var(--teal) 0 ${low*100}%,var(--amber) ${low*100}% ${high*100}%,var(--red) ${high*100}%)`;
   $('vout').innerHTML=`<div class="panel"><h2><span class="badge ${lab[1]}">${lab[0]}</span> ${v.confidence_pct?v.confidence_pct+'% confidence':'not enough evidence for a verdict'}</h2>
-  <div class="meter"><i style="left:calc(${v.p_ai*100}% - 2px)"></i></div><div class="scale"><span>Real</span><span>Inconclusive</span><span>AI</span></div>
+  <div class="meter" style="background:${bar}"><i style="left:calc(${v.p_ai*100}% - 2px)"></i></div><div class="scale"><span>Real</span><span>Inconclusive</span><span>AI</span></div>
+  <p>${badges(v.engine?{detector:v.engine}:null)}</p>
   <div class="vgrid"><div><h2 style="margin-top:14px">Why</h2><ul>${v.reasons.map(r=>`<li>${esc(r)}</li>`).join('')||'<li>No strong signals.</li>'}</ul>
   <p class="mut">Camera: ${esc(v.provenance.camera||'none')} · C2PA: ${v.provenance.c2pa_manifest?'found':'none'}</p><p class="mut">${esc(v.disclaimer)}</p></div>
-  <div><h2 style="margin-top:14px">Suspicion heatmap</h2><img alt="Heatmap overlay" src="data:image/png;base64,${v.heatmap_png_b64}"><p class="mut">Warm areas have noise patterns that differ most from the rest of the image.</p></div></div></div>`}catch(e){$('vstatus').textContent=e.message}$('vgo').disabled=false};
+  <div><h2 style="margin-top:14px">Noise map</h2><img alt="Heatmap overlay" src="data:image/png;base64,${v.heatmap_png_b64}"><p class="mut">Warm areas have noise patterns that differ most from the rest of the image.${v.engine==='clip'?' This map does not explain the model score.':''}</p></div></div></div>`}catch(e){$('vstatus').textContent=e.message}$('vgo').disabled=false};
+// bring the tool into view when a tab is picked
+for(const [b,m] of [['t1','create'],['t2','check']])$(b).addEventListener('click',()=>$(m).scrollIntoView());
+document.querySelectorAll('a.go').forEach(a=>a.addEventListener('click',()=>tab(1)));
 </script></body></html>
