@@ -1,5 +1,6 @@
 """Lane 1 - Create: cut-out, enhance, packshot + lifestyle scene, fidelity gate.
 Product pixels are never regenerated; only the background/scene is synthesised."""
+import os, functools, logging
 import numpy as np, cv2
 from PIL import Image, PngImagePlugin, ImageFilter
 
@@ -13,13 +14,21 @@ def _fit(img, m=1024):
     img = img.convert("RGB"); s = m / max(img.size)
     return img.resize((int(img.width * s), int(img.height * s)), Image.LANCZOS) if s < 1 else img
 
+@functools.lru_cache(maxsize=1)
+def _session():
+    from rembg import new_session
+    return new_session("birefnet-general-lite")      # loaded once, then reused
+
 def cutout(img):
-    """Returns RGBA, bool mask, method. rembg if installed, else OpenCV GrabCut."""
-    try:
-        from rembg import remove
-        rgba = remove(img).convert("RGBA"); return rgba, np.array(rgba)[..., 3] > 127, "rembg"
-    except Exception:
-        pass
+    """Returns RGBA, bool mask, method. BiRefNet if it runs, else OpenCV GrabCut."""
+    if os.getenv("CUTOUT") != "grabcut":            # set CUTOUT=grabcut to skip the model
+        try:
+            from rembg import remove
+            rgba = remove(img, session=_session()).convert("RGBA"); mask = np.array(rgba)[..., 3] > 127
+            if mask.mean() > .01:                       # an empty cut-out counts as a failure
+                return rgba, mask, "birefnet"
+        except Exception as e:
+            logging.warning("BiRefNet failed, using GrabCut: %s", e)
     a = np.array(img); h, w = a.shape[:2]; m = np.zeros((h, w), np.uint8)
     cv2.grabCut(a, m, (int(w * .04), int(h * .04), int(w * .92), int(h * .92)), np.zeros((1, 65)), np.zeros((1, 65)), 5, cv2.GC_INIT_WITH_RECT)
     mk = ((m == 1) | (m == 3)).astype(np.uint8)
@@ -77,7 +86,7 @@ def run(data_img: Image.Image, outdir):
     pack.save(outdir / "packshot.png", pnginfo=disc); life.save(outdir / "lifestyle.png", pnginfo=disc); img.save(outdir / "original.jpg", quality=92)
     pa = np.array(pack); fa = _alpha_of(enh, pack.size)
     fid = fidelity(np.array(img), mask, pa, fa)
-    return {"cutout_method": method, "detected_colour": colour, "fidelity": fid, "ai_generated": {"packshot": "background removed/enhanced (product unchanged)", "lifestyle": "scene synthesised, product unchanged"}}
+    return {"engines": {"cutout": method, "scene": "procedural"}, "cutout_method": method, "detected_colour": colour, "fidelity": fid, "ai_generated": {"packshot": "background removed/enhanced (product unchanged)", "lifestyle": "scene synthesised, product unchanged"}}
 
 def _alpha_of(enh, size):
     """Alpha footprint of the product as placed in the packshot (same geometry as _place)."""

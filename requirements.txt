@@ -8,3 +8,5 @@ httpx>=0.27
 # optional upgrades (auto-detected at runtime):
 # rembg        -> BiRefNet/U2Net cut-out instead of GrabCut
 # c2pa-python  -> full C2PA manifest validation
+
+rembg[cpu]
