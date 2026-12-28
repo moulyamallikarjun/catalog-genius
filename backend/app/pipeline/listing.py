@@ -59,6 +59,7 @@ def build(f: dict, lang="en", detected_colour=None, image_path=None):
         else:
             translated_by = "template"
 
+    bullets = [b.rstrip(" .") for b in bullets]
     title = " ".join(x for x in [g("brand"), name, material, colour.title(), g("size")] if x)
     title = re.sub(r"\s+", " ", title)[:200]
     specs = {L[k]: v for k, v in [("brand", g("brand")), ("material", material), ("colour", colour), ("size", g("size"))] if v}
