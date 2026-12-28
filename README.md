@@ -1,4 +1,4 @@
-# Catalog Genius (CODERED'26, team up_late)
+﻿# Catalog Genius (CODERED'26, team up_late)
 
 One phone photo or short text in; a marketplace-ready listing out, plus a trust report showing how far each image can be trusted.
 
@@ -16,7 +16,7 @@ pytest -q                                   # smoke test of both lanes + export
 backend/app/main.py            FastAPI: /api/create, /api/verify, /api/export/{shopify|woocommerce}
 backend/app/pipeline/create.py cut-out, exposure fix, packshot, lifestyle scene, FIDELITY GATE
 backend/app/pipeline/verify.py noise + FFT + EXIF + C2PA, calibrated verdict, heatmap, inconclusive band
-backend/app/pipeline/listing.py grounded EN/HI/KN listing, Amazon/Flipkart title rules, missing-field report
+backend/app/pipeline/listing.py grounded EN/KN listing, Amazon/Flipkart title rules, missing-field report
 backend/app/pipeline/export.py Shopify + WooCommerce CSV with AI disclosure
 frontend/index.html            mobile-friendly UI (Create / Check tabs)
 tests/  docs/ROADMAP.md  outputs/ (generated jobs)
@@ -27,9 +27,10 @@ tests/  docs/ROADMAP.md  outputs/ (generated jobs)
 |---|---|
 | Problem understanding | Small sellers need cheap listings; buyers/trust teams need explainable authenticity. Both lanes in one tool |
 | Differentiation | Fidelity gate (ΔE + hue-histogram check that the product is unchanged), explained verdicts with Inconclusive band, AI disclosure in every export, listings grounded only in seller input |
-| Functionality | Upload -> packshot + lifestyle -> listing (EN/HI/KN) -> editable review -> Shopify/WooCommerce CSV; separate image checker with heatmap |
+| Functionality | Upload -> packshot + lifestyle -> listing (EN/KN) -> editable review -> Shopify/WooCommerce CSV; separate image checker with heatmap |
 | Technical execution | Typed API, parallel-ready stages, per-stage fallbacks (rembg -> GrabCut), tests, timing shown in UI |
 | Business model | Free trial, pay-per-listing, subscription (batch), API plan; see docs/ROADMAP.md |
 | Scalability | Stateless stages, job-id outputs (swap to S3), GPU workers behind a queue, cached results |
+
 
 
