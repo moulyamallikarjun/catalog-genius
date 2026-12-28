@@ -6,20 +6,68 @@ LABELS = {"en": dict(colour="Colour", material="Material", size="Size", brand="B
 BANNED = ["best seller", "free shipping", "#1", "guaranteed", "cheapest", "sale", "100% original", "discount"]   # Amazon/Flipkart title policy
 REQUIRED = ["brand", "material", "size", "price"]
 
-def build(f: dict, lang="en", detected_colour=None):
-    L = LABELS.get(lang, LABELS["en"]); g = lambda k: (f.get(k) or "").strip()
-    colour = g("colour") or (detected_colour or ""); csrc = "seller" if g("colour") else ("image" if detected_colour else None)
+import functools
+
+@functools.lru_cache(maxsize=1)          # load the model only once
+def _translator():
+    import torch
+    from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+    from IndicTransToolkit.processor import IndicProcessor
+    name = "ai4bharat/indictrans2-en-indic-dist-200M"
+    tok = AutoTokenizer.from_pretrained(name, trust_remote_code=True)
+    model = AutoModelForSeq2SeqLM.from_pretrained(name, trust_remote_code=True).eval()
+    ip = IndicProcessor(inference=True)
+
+    def run(texts):
+        batch = ip.preprocess_batch(texts, src_lang="eng_Latn", tgt_lang="kan_Knda")
+        enc = tok(batch, padding=True, truncation=True, return_tensors="pt")
+        with torch.no_grad():
+            out = model.generate(**enc, max_length=256, num_beams=4, use_cache=False)
+        return ip.postprocess_batch(tok.batch_decode(out, skip_special_tokens=True), lang="kan_Knda")
+    return run
+
+def translate(texts):
+    try:
+        return _translator()(texts)
+    except Exception as e:
+        print("translation failed:", e)
+        return None
+    
+def build(f: dict, lang="en", detected_colour=None, image_path=None):
+    lang = lang if lang in LABELS else "en"
+    L = LABELS[lang]; g = lambda k: (f.get(k) or "").strip()
+    colour = g("colour") or (detected_colour or "")
+    csrc = "seller" if g("colour") else ("image" if detected_colour else None)
     name = g("name") or g("category") or "Product"
-    title = " ".join(x for x in [g("brand"), name, g("material"), colour.title() if colour else "", g("size")] if x)
-    title = re.sub(r"\s+", " ", title)[:200]
-    warn = [f"Title contains restricted phrase '{b}'" for b in BANNED if b in (title + " " + g("features")).lower()]
+    material = g("material")
     feats = [x.strip(" -•") for x in re.split(r"[\n;]|,(?![^()]*\))", g("features")) if x.strip(" -•")]
     bullets = [x[:200].capitalize() if x.islower() else x[:200] for x in feats][:5]
-    specs = {L[k]: v for k, v in [("brand", g("brand")), ("material", g("material")), ("colour", colour), ("size", g("size"))] if v}
+
+    # checks and tags use the English text, before translating
+    english = f"{g('brand')} {name} {material} {colour} {g('features')}".lower()
+    warn = [f"Title contains restricted phrase '{b}'" for b in BANNED if b in english]
+    tags = sorted({w.lower() for w in re.findall(r"[A-Za-z]{3,}", f"{name} {g('category')} {colour} {material}")} | {"ai-assisted-imagery"})
+
+    translated_by = "none"
+    if lang == "kn":                      # brand, size and price stay as typed
+        words = [name, material, colour] + bullets
+        done = translate([w for w in words if w])
+        if done:
+            it = iter(done)
+            name, material, colour, *bullets = [next(it) if w else "" for w in words]
+            translated_by = "indictrans2"
+        else:
+            translated_by = "template"
+
+    bullets = [b.rstrip(" .") for b in bullets]
+    title = " ".join(x for x in [g("brand"), name, material, colour.title(), g("size")] if x)
+    title = re.sub(r"\s+", " ", title)[:200]
+    specs = {L[k]: v for k, v in [("brand", g("brand")), ("material", material), ("colour", colour), ("size", g("size"))] if v}
     desc = " ".join([f"{title}."] + [f"{k}: {v}." for k, v in specs.items()] + ([f"{L['features']}: " + "; ".join(bullets) + "."] if bullets else [])) + " " + L["ai"]
-    tags = sorted({w.lower() for w in re.findall(r"[A-Za-z]{3,}", f"{name} {g('category')} {colour} {g('material')}")} | {"ai-assisted-imagery"})
     missing = [k for k in REQUIRED if not g(k)] + (["features"] if not bullets else [])
-    return {"title": title, "bullets": bullets, "description": desc, "specs": specs, "tags": tags, "price": g("price"),
-            "seo": {"meta_title": title[:60], "meta_description": desc[:155]}, "language": lang, "colour_source": csrc,
-            "missing_fields": missing, "policy_warnings": warn,
-            "note": "Nothing here was invented: blank fields are listed in missing_fields for the seller to fill." }
+    return {"title": title, "bullets": bullets, "description": desc, "specs": specs, "tags": tags,
+            "price": g("price"), "brand": g("brand"),
+            "seo": {"meta_title": title[:60], "meta_description": desc[:155]},
+            "language": lang, "colour_source": csrc, "missing_fields": missing, "policy_warnings": warn,
+            "engines": {"listing": "template", "translate": translated_by},
+            "note": "Nothing here was invented: blank fields are listed in missing_fields for the seller to fill."}
