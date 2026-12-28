@@ -22,7 +22,7 @@ def _translator():
         batch = ip.preprocess_batch(texts, src_lang="eng_Latn", tgt_lang="kan_Knda")
         enc = tok(batch, padding=True, truncation=True, return_tensors="pt")
         with torch.no_grad():
-            out = model.generate(**enc, max_length=256, num_beams=4, use_cache=False)
+            out = model.generate(**enc, max_length=256, num_beams=1, use_cache=False)
         return ip.postprocess_batch(tok.batch_decode(out, skip_special_tokens=True), lang="kan_Knda")
     return run
 
