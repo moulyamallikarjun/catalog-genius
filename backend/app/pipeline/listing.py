@@ -32,7 +32,39 @@ def translate(texts):
     except Exception as e:
         print("translation failed:", e)
         return None
-    
+
+import json
+LINK = "a an the and or with of in on for from to is are it this made has by at product item colour material size brand price priced feature"
+COLOURS = "black white grey gray red blue green yellow orange purple pink brown beige"
+
+def _words(t):
+    return {w[:-1] if w.endswith("s") and len(w) > 3 else w
+            for w in re.findall(r"[a-z]+|\d+(?:\.\d+)?", t.lower())}
+
+def _qwen(facts, image_path):
+    try:
+        from ..models import call
+        with open(image_path, "rb") as img:
+            r = call("MODEL_URL_LISTING", "/describe", files={"image": img},
+                     data={"facts": json.dumps(facts)})
+        if r is None:
+            return None
+        r.raise_for_status()
+        d = r.json()
+        text = " ".join([d["title"], *d["highlights"], d["description"], *d["tags"],
+                         d["seo_title"], d["seo_description"]])
+        allowed = _words(" ".join(facts.values()) + " " + LINK)
+        if not facts.get("colour"):
+            allowed |= _words(COLOURS)
+        extra = _words(text) - allowed
+        if extra or not d["title"] or not d["description"]:
+            print("qwen rejected:", extra)
+            return None
+        return d
+    except Exception as e:
+        print("qwen failed:", e)
+        return None
+
 def build(f: dict, lang="en", detected_colour=None, image_path=None):
     lang = lang if lang in LABELS else "en"
     L = LABELS[lang]; g = lambda k: (f.get(k) or "").strip()
@@ -65,9 +97,22 @@ def build(f: dict, lang="en", detected_colour=None, image_path=None):
     specs = {L[k]: v for k, v in [("brand", g("brand")), ("material", material), ("colour", colour), ("size", g("size"))] if v}
     desc = " ".join([f"{title}."] + [f"{k}: {v}." for k, v in specs.items()] + ([f"{L['features']}: " + "; ".join(bullets) + "."] if bullets else [])) + " " + L["ai"]
     missing = [k for k in REQUIRED if not g(k)] + (["features"] if not bullets else [])
-    return {"title": title, "bullets": bullets, "description": desc, "specs": specs, "tags": tags,
+    res={
+        "title": title, "bullets": bullets, "description": desc, "specs": specs, "tags": tags,
             "price": g("price"), "brand": g("brand"),
             "seo": {"meta_title": title[:60], "meta_description": desc[:155]},
             "language": lang, "colour_source": csrc, "missing_fields": missing, "policy_warnings": warn,
             "engines": {"listing": "template", "translate": translated_by},
             "note": "Nothing here was invented: blank fields are listed in missing_fields for the seller to fill."}
+    if lang == "en" and image_path:
+        facts = {k: g(k) for k in ["name", "category", "brand", "price", "material", "size", "colour", "features"] if g(k)}
+        if detected_colour:
+            facts.setdefault("colour", detected_colour)
+        q = _qwen(facts, image_path)
+        if q:
+            res.update(title=q["title"][:200], bullets=q["highlights"][:5],
+                       description=q["description"] + " " + L["ai"],
+                       tags=sorted(set(q["tags"]) | {"ai-assisted-imagery"}),
+                       seo={"meta_title": q["seo_title"][:60], "meta_description": q["seo_description"][:155]})
+            res["engines"]["listing"] = "qwen"
+    return res
