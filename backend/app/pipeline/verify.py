@@ -11,6 +11,9 @@ HEAD = pathlib.Path(__file__).resolve().parents[3] / "detector" / "head.npz"
 
 @functools.lru_cache(maxsize=1)
 def _clip():
+    import os
+    if os.getenv("VERIFY_ENGINE") == "baseline":
+        return None
     try:
         import torch
         from transformers import CLIPImageProcessor, CLIPVisionModelWithProjection

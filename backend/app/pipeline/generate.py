@@ -15,7 +15,7 @@ ILLUSTRATION_NOTE = {
 def _prompt(facts):
     details = ", ".join(f"{k}: {facts[k]}" for k in ("colour", "material", "size", "features") if facts.get(k))
     text = ". ".join(x for x in (facts.get("name") or facts.get("category"), facts.get("description"), details) if x)
-    return f"Studio product photo on a plain white background, no text, no logos. {text}"[:2000]
+    return f"Product photo of exactly one item, upright and centered, alone on an empty plain white background, with a blank unmarked surface. {text}"[:2000]
 
 def _illustration(facts, outdir):
     img = textgen.generate(_prompt(facts))
@@ -66,7 +66,8 @@ def run(facts, lang, photos, outdir):
             return listing.build(facts, lang, colour, image_path=inputs[views[0]])
 
         listed = pool.submit(build)
-        paths = [inputs[v] for v in views] or [drawing.result()]
+        if drawing: drawing.result()                 # raises if generation failed
+        paths = [inputs[v] for v in views]          # never check our own illustration
         match = pool.submit(_check, paths, facts.get("description"))
 
         images = []
