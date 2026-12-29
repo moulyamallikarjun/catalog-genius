@@ -1,10 +1,12 @@
 """Lane 1 - Create: cut-out, enhance, packshot + lifestyle scene, fidelity gate.
 Product pixels are never regenerated; only the background/scene is synthesised."""
-import os, functools, logging
+import os, functools, logging, threading
 import numpy as np, cv2
 from PIL import Image, PngImagePlugin, ImageFilter
 
 CANVAS = 1200
+MASK_SIDE = 768
+_LOCK = threading.Lock()
 NAMED = {"black": (20, 20, 20), "white": (240, 240, 240), "grey": (128, 128, 128), "red": (200, 30, 40),
          "pink": (230, 120, 160), "orange": (240, 130, 30), "yellow": (240, 210, 40), "green": (40, 150, 70),
          "blue": (40, 90, 200), "navy": (20, 30, 90), "purple": (130, 70, 180), "brown": (120, 80, 50),
@@ -14,19 +16,23 @@ def _fit(img, m=1024):
     img = img.convert("RGB"); s = m / max(img.size)
     return img.resize((int(img.width * s), int(img.height * s)), Image.LANCZOS) if s < 1 else img
 
-@functools.lru_cache(maxsize=1)
 def _session():
+    with _LOCK:                                     # parallel views must not load the model twice
+        return _load_session()
+
+@functools.lru_cache(maxsize=1)
+def _load_session():
     from rembg import new_session
     return new_session("birefnet-general-lite")      # loaded once, then reused
 
-def cutout(img):
-    """Returns RGBA, bool mask, method. BiRefNet if it runs, else OpenCV GrabCut."""
+def _mask(img):
+    """Soft alpha (uint8), method. BiRefNet if it runs, else OpenCV GrabCut."""
     if os.getenv("CUTOUT") != "grabcut":            # set CUTOUT=grabcut to skip the model
         try:
             from rembg import remove
-            rgba = remove(img, session=_session()).convert("RGBA"); mask = np.array(rgba)[..., 3] > 127
-            if mask.mean() > .01:                       # an empty cut-out counts as a failure
-                return rgba, mask, "birefnet"
+            alpha = np.array(remove(img, session=_session()).convert("RGBA"))[..., 3]
+            if (alpha > 127).mean() > .01:          # an empty cut-out counts as a failure
+                return alpha, "birefnet"
         except Exception as e:
             logging.warning("BiRefNet failed, using GrabCut: %s", e)
     a = np.array(img); h, w = a.shape[:2]; m = np.zeros((h, w), np.uint8)
@@ -35,8 +41,14 @@ def cutout(img):
     mk = cv2.morphologyEx(mk, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
     n, lab, st, _ = cv2.connectedComponentsWithStats(mk)           # keep largest blob
     if n > 1: mk = (lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
-    soft = cv2.GaussianBlur(mk * 255, (5, 5), 0)
-    return Image.fromarray(np.dstack([a, soft]), "RGBA"), mk > 0, "grabcut"
+    return cv2.GaussianBlur(mk * 255, (5, 5), 0), "grabcut"
+
+def cutout(img):
+    """Returns RGBA, bool mask, method. Mask is found on a small copy, then scaled back to the full photo."""
+    alpha, method = _mask(_fit(img, MASK_SIDE))
+    alpha = Image.fromarray(alpha).resize(img.size, Image.LANCZOS)
+    rgba = img.convert("RGB").copy(); rgba.putalpha(alpha)
+    return rgba, np.array(alpha) > 127, method
 
 def enhance(rgba):
     a = np.array(rgba).astype(np.float32); rgb, al = a[..., :3], a[..., 3] > 127
@@ -84,7 +96,7 @@ def _gate(orig_rgb, orig_mask, enh, shots):
             "reason": "Product colour and shape preserved" if not bad else "Fidelity check failed on: " + ", ".join(bad), **res}
 
 def run(data_img: Image.Image, outdir):
-    img = _fit(data_img); rgba, mask, method = cutout(img); enh = enhance(rgba)
+    img = data_img.convert("RGB"); rgba, mask, method = cutout(img); enh = enhance(rgba)
     colour = dominant_colour(np.array(img), mask)
     pack = _place(enh, Image.new("RGB", (CANVAS, CANVAS), "white"), shadow=True)
     # lifestyle scene: gradient wall + table (procedural stand-in for SDXL/FLUX inpainting, product pixels untouched)
