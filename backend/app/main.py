@@ -50,7 +50,7 @@ def generate_images(description: str = Form(""), name: str = Form(""), brand: st
 
 def _job_image(job_id):
     """First published image of a job from either /api/create or /api/generate."""
-    for p in ("packshot.png", "front/packshot.png", "side/packshot.png", "angle/packshot.png", "illustration.png"):
+    for p in ("packshot.png", "front_packshot.png", "side_packshot.png", "angle_packshot.png", "illustration.png"):
         if (OUT / job_id / p).is_file(): return p
     raise HTTPException(404, "job has no image")
 

@@ -72,7 +72,9 @@ def run(facts, lang, photos, outdir):
         images = []
         for v in views:
             fid = made[v].result()["fidelity"]
-            images += [{"view": v, "url": f"{base}/{v}/{shot}.png", "kind": "photo", "fidelity": fid.get(shot, fid)}
+            for shot in ("packshot", "lifestyle"):     # published images sit directly in the job folder
+                (outdir / v / f"{shot}.png").replace(outdir / f"{v}_{shot}.png")
+            images += [{"view": v, "url": f"{base}/{v}_{shot}.png", "kind": "photo", "fidelity": fid.get(shot, fid)}
                        for shot in ("packshot", "lifestyle")]
         if not views:
             images = [{"view": "illustration", "url": f"{base}/illustration.png", "kind": "illustration", "fidelity": None}]
