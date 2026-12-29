@@ -1,9 +1,12 @@
 """Do the seller's photos agree with the description? Any failure = not_checked."""
-import io, logging, pathlib
+import io, logging, pathlib, re
 from PIL import Image, ImageOps
 from ..models import call
 
 TYPES = {"colour", "product type", "printed text", "count", "context"}
+
+def _words(text):
+    return " " + " ".join(re.findall(r"\w+", str(text).lower())) + " "
 
 def _jpeg(path):
     with Image.open(path) as im:
@@ -24,6 +27,8 @@ def _issues(path, description):
         for i in r.json()["issues"]:
             if i["type"] not in TYPES:
                 raise ValueError(f"unknown issue type: {i['type']}")
+            if _words(i["description_says"]) in _words(i["image_shows"]):
+                continue  # the photo shows what was described: not a contradiction
             out.append(f"{i['type']} ({pathlib.Path(path).stem}): description says "
                        f"{i['description_says']}, image shows {i['image_shows']}")
         return out
