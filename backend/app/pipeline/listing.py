@@ -65,6 +65,28 @@ def _qwen(facts, image_path):
         print("qwen failed:", e)
         return None
 
+def _trim(text, limit, field, warnings):
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    warnings.append(f"{field} trimmed to {limit} characters")
+    cut = text[:limit + 1]
+    cut = cut.rsplit(" ", 1)[0] if " " in cut else cut
+    return cut[:limit].rstrip(" ,;:.")
+
+def _platforms(res, seo_title, seo_desc):
+    s, w = [], []
+    title, desc = res["title"], res["description"]
+    short = " ".join(f"{b}." for b in res["bullets"]) or desc
+    return {
+        "shopify": {"title": _trim(title, 255, "title", s), "description": desc,
+                    "seo_title": _trim(seo_title, 70, "seo_title", s),
+                    "seo_description": _trim(seo_desc, 160, "seo_description", s),
+                    "warnings": s},
+        "woocommerce": {"title": _trim(title, 150, "title", w),
+                        "short_description": _trim(short, 400, "short_description", w),
+                        "description": desc, "warnings": w}}
+
 def build(f: dict, lang="en", detected_colour=None, image_path=None):
     lang = lang if lang in LABELS else "en"
     L = LABELS[lang]; g = lambda k: (f.get(k) or "").strip()
@@ -104,6 +126,7 @@ def build(f: dict, lang="en", detected_colour=None, image_path=None):
             "language": lang, "colour_source": csrc, "missing_fields": missing, "policy_warnings": warn,
             "engines": {"listing": "template", "translate": translated_by},
             "note": "Nothing here was invented: blank fields are listed in missing_fields for the seller to fill."}
+    seo_title, seo_desc = title, desc
     if lang == "en" and image_path:
         facts = {k: g(k) for k in ["name", "category", "brand", "price", "material", "size", "colour", "features"] if g(k)}
         if detected_colour:
@@ -115,4 +138,13 @@ def build(f: dict, lang="en", detected_colour=None, image_path=None):
                        tags=sorted(set(q["tags"]) | {"ai-assisted-imagery"}),
                        seo={"meta_title": q["seo_title"][:60], "meta_description": q["seo_description"][:155]})
             res["engines"]["listing"] = "qwen"
+            seo_title, seo_desc = q["seo_title"], q["seo_description"]
+    res["category"] = g("category")
+    res["platforms"] = _platforms(res, seo_title, seo_desc)
+    shop = res["platforms"]["shopify"]
+    res["seo"] = {"meta_title": shop["seo_title"], "meta_description": shop["seo_description"]}
     return res
+
+import os, threading
+if os.getenv("PRELOAD_KN"):
+    threading.Thread(target=lambda: translate(["Chair"]) and print("Kannada ready"), daemon=True).start()
