@@ -113,6 +113,20 @@ h1,h2,.logo,nav button,.shelf strong,.word,footer text,#orbit text{font-family:"
  <section id="vout"><div class="panel empty">Results show a verdict, the reasons behind it and a noise map of the image.</div></section>
 </main>
 
+<main id="gen" class="hide">
+ <section><form class="panel" id="gform"><h2>Generate images</h2>
+  <label for="g_description">Description</label><textarea id="g_description" name="description"></textarea>
+  <label for="g_front">Front photo (optional)</label><input id="g_front" name="front" type="file" accept="image/*"><label for="g_side">Side photo (optional)</label><input id="g_side" name="side" type="file" accept="image/*"><label for="g_angle">Angle photo (optional)</label><input id="g_angle" name="angle" type="file" accept="image/*">
+  <label for="g_name">Product name</label><input id="g_name" name="name">
+  <div class="row"><div><label for="g_brand">Brand</label><input id="g_brand" name="brand"></div><div><label for="g_price">Price (₹)</label><input id="g_price" name="price"></div></div>
+  <div class="row"><div><label for="g_material">Material</label><input id="g_material" name="material"></div><div><label for="g_size">Size</label><input id="g_size" name="size"></div></div>
+  <div class="row"><div><label for="g_colour">Colour</label><input id="g_colour" name="colour"></div><div><label for="g_category">Category</label><input id="g_category" name="category"></div></div>
+  <label for="g_features">Features (one per line)</label><textarea id="g_features" name="features"></textarea>
+  <label for="g_lang">Listing language</label><select id="g_lang" name="lang"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option></select>
+  <button class="btn" id="ggo">Generate images</button><p class="mut" id="gstatus" role="status"></p></form></section>
+ <section id="gout"><div class="panel empty">Add a description or at least one photo.</div></section>
+</main>
+
 <main id="bulk" class="hide">
  <section><div class="panel"><h2>Generate images from a CSV</h2>
   <label for="bfile">CSV with columns name,prompt (up to 50 rows)</label><input id="bfile" type="file" accept=".csv">
@@ -125,7 +139,7 @@ h1,h2,.logo,nav button,.shelf strong,.word,footer text,#orbit text{font-family:"
 <script>
 const $=id=>document.getElementById(id);let imgFile=null,vFile=null,job=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function tab(n){document.body.dataset.tab=n;['create','check','bulk'].forEach((id,i)=>{$(id).classList.toggle('hide',n!=i+1);$('t'+(i+1)).setAttribute('aria-selected',n==i+1)})}
+function tab(n){document.body.dataset.tab=n;['create','check','bulk'].forEach((id,i)=>{$(id).classList.toggle('hide',n!=i+1);$('t'+(i+1)).setAttribute('aria-selected',n==i+1)});$('gen').classList.toggle('hide',n!=3)}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab(3);
 $('bfile').onchange=()=>$('bgo').disabled=!$('bfile').files.length;
 function rows(d,id){$('bout').innerHTML=(d.done&&d.rows.some(r=>r.status=='ok')?`<p><a href="/api/bulk/${id}/zip" download>Download zip</a></p>`:'')+'<div class="imgs">'+d.rows.map(r=>`<figure>${r.image_url?`<img alt="${esc(r.name)}" src="${esc(r.image_url)}"><figcaption>AI-generated illustration</figcaption>`:''}<figcaption><b>${esc(r.name)}</b>: ${esc(r.status)}${r.error?' ('+esc(r.error)+')':''}</figcaption></figure>`).join('')+'</div>'}
@@ -178,8 +192,42 @@ $('vgo').onclick=async()=>{$('vgo').disabled=true;$('vstatus').textContent='Anal
   <p class="mut">Camera: ${esc(v.provenance.camera||'none')} · C2PA: ${v.provenance.c2pa_manifest?'found':'none'}</p><p class="mut">${esc(v.disclaimer)}</p></div>
   <div><h2 style="margin-top:14px">Noise map</h2><img alt="Heatmap overlay" src="data:image/png;base64,${v.heatmap_png_b64}"><p class="mut">Warm areas have noise patterns that differ most from the rest of the image.${v.engine==='clip'?' This map does not explain the model score.':''}</p></div></div></div>`}catch(e){$('vstatus').textContent=e.message}$('vgo').disabled=false};
 // bring the tool into view when a tab is picked
-for(const [b,m] of [['t1','create'],['t2','check']])$(b).addEventListener('click',()=>$(m).scrollIntoView());
+for(const [b,m] of [['t1','create'],['t2','check'],['t3','gen']])$(b).addEventListener('click',()=>$(m).scrollIntoView());
 document.querySelectorAll('a.go').forEach(a=>a.addEventListener('click',()=>tab(1)));
+// Generate images tab
+const VIEWS=['front','side','angle'],FACTS=['description','name','brand','price','material','size','colour','features','category'];
+function mock(fd,orig){const g=k=>fd.get(k).trim(),title=g('name')||'Product',d=g('description');
+ const ph='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#e6deff"/><text x="200" y="205" text-anchor="middle" font-size="22">Mock placeholder</text></svg>');
+ const images=Object.entries(orig).map(([view,url])=>({view,url,kind:'photo',fidelity:null}));
+ return{mock:true,images:images.length?images:[{view:'front',url:ph,kind:'illustration',fidelity:null}],match:{status:'not_checked',issues:[]},
+  listing:{title,description:d,bullets:g('features').split('\n').filter(Boolean),tags:[],price:g('price'),brand:g('brand'),category:g('category'),
+   platforms:{shopify:{title,description:d,seo_title:'',seo_description:'',warnings:[]},woocommerce:{title,short_description:'',description:d,warnings:[]}}}}}
+const fidText=f=>f==null?'not checked':typeof f!='object'?String(f):(f.passed===true?'passed':f.passed===false?'failed':'not checked')+(f.reason?': '+f.reason:'')+(f.delta_e!=null?' (ΔE '+f.delta_e+')':'');
+const warns=a=>(a||[]).map(w=>`<p class="miss">${esc(typeof w=='string'?w:JSON.stringify(w))}</p>`).join('');
+const NAMES={title:'Title',short_description:'Short description',description:'Description',seo_title:'SEO title',seo_description:'SEO description'};
+function showGen(d,orig){const l=d.listing,m=d.match,st={match:['Photos match the description','ok'],mismatch:['Mismatch found','bad'],not_checked:['Match not checked','warn']}[m.status]||['Match not checked','warn'];
+ const fig=(url,cap)=>`<figure style="margin:0"><img alt="${esc(cap)}" src="${esc(url)}"><figcaption>${esc(cap)}</figcaption></figure>`;
+ const pf=p=>{const x=l.platforms?.[p]||{};return `<div class="panel"><h2>${p=='shopify'?'Shopify':'WooCommerce'} listing</h2>`+Object.keys(NAMES).filter(k=>p=='shopify'?k!='short_description':!k.startsWith('seo')).map(k=>`<label for="${p}_${k}">${NAMES[k]}</label><textarea id="${p}_${k}" data-pf="${p}" data-k="${k}" style="min-height:${k=='description'?120:44}px">${esc(x[k]||'')}</textarea>`).join('')+warns(x.warnings)+'</div>'};
+ $('gout').innerHTML=(d.mock?'<div class="panel"><p class="miss">Mock response: the API is not connected. No model made these images or this text, and nothing was checked.</p></div>':'')+
+ `<div class="panel"><h2>Images</h2>${d.images.map(i=>{const o=orig[i.view]||Object.values(orig)[0];return `<div class="vgrid" style="margin-bottom:12px">${o?fig(o,'Your photo'+(orig[i.view]?` (${i.view})`:'')):'<p class="mut">No photo uploaded</p>'}<div>${fig(i.url,(i.kind=='illustration'?'AI-generated illustration':d.mock?'Your photo, unchanged':'Output photo')+` (${i.view})`)}<p class="mut">Fidelity: ${esc(fidText(i.fidelity))}</p></div></div>`}).join('')}
+ <p><span class="badge ${st[1]}">${st[0]}</span></p>${warns(m.issues)}</div>${warns(l.policy_warnings)}${l.missing_fields?.length?`<p class="miss">Still blank: ${esc(l.missing_fields.join(', '))}</p>`:''}${pf('shopify')}${pf('woocommerce')}
+ <div class="panel"><button class="btn" id="gok">Approve</button><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" data-dl="shopify" disabled>Download Shopify CSV</button><button class="btn alt" data-dl="woocommerce" disabled>Download WooCommerce CSV</button></p><p class="mut" id="gmsg" role="status"></p></div>`;
+ const q=s=>$('gout').querySelectorAll(s),approve=on=>{q('[data-dl]').forEach(b=>b.disabled=!on);$('gok').disabled=on;$('gok').textContent=on?'Approved':'Approve'};
+ $('gok').onclick=()=>approve(true);q('[data-pf]').forEach(t=>t.oninput=()=>approve(false));
+ q('[data-dl]').forEach(b=>b.onclick=async()=>{const p=b.dataset.dl,job=d.images.map(i=>i.url.match(/\/outputs\/([^/]+)\//)?.[1]).find(Boolean);
+  if(d.mock||!job){$('gmsg').textContent=d.mock?'CSV export needs the real API.':'Cannot export: no job folder in the image links.';return}
+  const platforms=structuredClone(l.platforms||{});q('[data-pf]').forEach(t=>(platforms[t.dataset.pf]??={})[t.dataset.k]=t.value);
+  try{const r=await fetch('/api/export/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({job_id:job,listing:{...l,platforms,images:d.images}})});
+   if(!r.ok)throw new Error('Export failed ('+r.status+')');
+   const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=p+'_'+job+'.csv';a.click()}catch(e){$('gmsg').textContent=e.message}})}
+$('gform').onsubmit=async e=>{e.preventDefault();const fd=new FormData($('gform')),orig={};
+ VIEWS.forEach(v=>{const f=fd.get(v);if(f&&f.size)orig[v]=URL.createObjectURL(f);else fd.delete(v)});
+ if(!fd.get('description').trim()&&!Object.keys(orig).length){$('gstatus').textContent='Add a description or at least one photo.';return}
+ $('ggo').disabled=true;$('gstatus').textContent='';$('gout').innerHTML='<div class="panel empty">Generating images and listing. This can take a minute…</div>';
+ try{const r=await fetch('/api/generate',{method:'POST',body:fd});let d;
+  if(r.status==404)d=mock(fd,orig);else if(!r.ok){const x=await r.json().catch(()=>({}));throw new Error(typeof x.detail=='string'?x.detail:'Request failed ('+r.status+')')}else d=await r.json();
+  showGen(d,orig)}catch(err){$('gout').innerHTML=`<div class="panel empty">${esc(err.message)}</div>`}
+ $('ggo').disabled=false};
 </script><script>
 (()=>{const o=document.getElementById('orbit'),g=[...o.querySelectorAll('[data-o]')];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
